@@ -1,0 +1,3733 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Norivelle — Pastel Minimal Boutique</title>
+
+  <!-- PWA / Add to Home Screen Standalone App Support (iOS & Android) -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Norivelle" />
+  <meta name="application-name" content="Norivelle" />
+  <meta name="theme-color" content="#FFF4FA" />
+  <link rel="apple-touch-icon" href="https://i.postimg.cc/zvLzL3VW/IMG-3735.png" />
+  <link rel="icon" type="image/png" href="https://i.postimg.cc/zvLzL3VW/IMG-3735.png" />
+
+  <!-- Google Fonts: Prompt (Thai), Fredoka (Cute Rounded Shop Title), Playfair Display (Accent) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tone.js for Pastel Music Box Audio (No external audio URLs) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Lightweight QR Code Generator for Locked-Amount Bank QR -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+
+  <!-- jsQR for Decoding Uploaded Shop Bank QR into EMVCo Payload -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Prompt', 'sans-serif'],
+            cute: ['Fredoka', 'Prompt', 'sans-serif'],
+            display: ['Playfair Display', 'Prompt', 'serif'],
+          },
+          colors: {
+            nori: {
+              bg: '#FFF8FB',
+              cream: '#FFFDFB',
+              ink: '#45354C',
+              muted: '#8E7B96',
+              rose: '#F294B8',
+              roseDeep: '#D96694',
+              lavender: '#C5A8F7',
+              lavenderDeep: '#8E69D6',
+              mint: '#88DFC1',
+              peach: '#FFD6BA',
+              gold: '#E5C687',
+            }
+          },
+          boxShadow: {
+            soft: '0 10px 30px -10px rgba(210, 145, 195, 0.25)',
+            card: '0 8px 24px -8px rgba(186, 138, 184, 0.18)',
+            dock: '0 12px 32px -6px rgba(154, 114, 176, 0.28)',
+            glow: '0 6px 20px -4px rgba(232, 134, 179, 0.45)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Prompt', sans-serif;
+      color: #45354C;
+      background: radial-gradient(circle at top left, #FFEFF7 0%, #FFF9FC 42%, #F6F0FF 100%);
+      background-attachment: fixed;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Cute Pastel Gradient Title */
+    .shop-title-cute {
+      font-family: 'Fredoka', 'Prompt', sans-serif;
+      background: linear-gradient(135deg, #E76BA0 0%, #C67EEB 52%, #F39BB9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.02em;
+    }
+
+    /* Glass Floating Dock */
+    .glass-dock {
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(244, 214, 236, 0.9);
+    }
+
+    /* Pill Header Capsule */
+    .pill-header {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 249, 253, 0.96) 100%);
+      border: 1.5px solid #F4DCEB;
+      box-shadow: 0 10px 26px -12px rgba(206, 139, 192, 0.35);
+    }
+
+    /* Continuous Announcement Marquee */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: inline-flex;
+      white-space: nowrap;
+      will-change: transform;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* Mini CD Spin & Floating Music Notes */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .cd-spinning {
+      animation: spinSlow 6s linear infinite;
+    }
+    @keyframes floatNoteUp {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.6) rotate(-10deg);
+      }
+      20% {
+        opacity: 1;
+        transform: translate(var(--nx1, -8px), -10px) scale(1.05) rotate(8deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--nx2, -16px), -44px) scale(0.85) rotate(-14deg);
+      }
+    }
+    .floating-music-note {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1;
+      z-index: 30;
+      animation: floatNoteUp 1.9s ease-out forwards;
+    }
+
+    /* Floating Mascot Gentle Bobbing */
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .mascot-bob {
+      animation: mascotFloat 3.2s ease-in-out infinite;
+    }
+
+    /* Demo Pastel Card Patterns */
+    .demo-pattern-rose {
+      background: linear-gradient(135deg, #FFF0F7 0%, #FFE4F1 48%, #F8E9FF 100%);
+    }
+    .demo-pattern-lavender {
+      background: linear-gradient(135deg, #F3EAFF 0%, #EAE2FF 50%, #FFF0F8 100%);
+    }
+    .demo-pattern-peach {
+      background: linear-gradient(135deg, #FFF3E8 0%, #FFE9EF 55%, #F5ECFF 100%);
+    }
+    .demo-pattern-mint {
+      background: linear-gradient(135deg, #EAFBF4 0%, #F0F6FF 52%, #FFF0F8 100%);
+    }
+
+    /* Fade Up & Pop Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out both;
+    }
+
+    /* Center Cute Toast Animations */
+    @keyframes toastPopIn {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.78); }
+      65% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+      100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    }
+    @keyframes toastPopOut {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.86); }
+    }
+    @keyframes toastCountdown {
+      from { width: 100%; }
+      to { width: 0%; }
+    }
+    @keyframes sparkleTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.8) rotate(0deg); }
+      50% { opacity: 1; transform: scale(1.25) rotate(12deg); }
+    }
+    .animate-toast-in {
+      animation: toastPopIn 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    .animate-toast-out {
+      animation: toastPopOut 0.22s ease-in forwards;
+    }
+    .animate-toast-progress {
+      animation: toastCountdown 2.6s linear forwards;
+    }
+    .toast-sparkle {
+      animation: sparkleTwinkle 1.4s ease-in-out infinite;
+    }
+
+    /* Cute GIF-like Animated Kawaii Navigation Bar Icons */
+    @keyframes gifBounceSoft {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-2.5px) scale(1.06); }
+      70% { transform: translateY(0.5px) scale(0.97); }
+    }
+    @keyframes gifWiggleCute {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-7deg) scale(1.05); }
+      75% { transform: rotate(7deg) scale(1.05); }
+    }
+    @keyframes gifHeartPulse {
+      0%, 100% { transform: scale(0.85) translateY(0); opacity: 0.75; }
+      50% { transform: scale(1.22) translateY(-1.5px); opacity: 1; }
+    }
+    @keyframes gifTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.75); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    @keyframes gifDotWave {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.55; }
+      40% { transform: translateY(-2.2px); opacity: 1; }
+    }
+    .nav-gif-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .nav-btn-active .nav-gif-wrap {
+      transform: scale(1.14);
+    }
+    .nav-anim-home {
+      animation: gifBounceSoft 2.4s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .nav-anim-heart {
+      animation: gifHeartPulse 1.6s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .nav-anim-grid {
+      animation: gifWiggleCute 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .nav-anim-chat {
+      animation: gifBounceSoft 2.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .nav-anim-dot-1 { animation: gifDotWave 1.4s ease-in-out infinite; }
+    .nav-anim-dot-2 { animation: gifDotWave 1.4s ease-in-out 0.2s infinite; }
+    .nav-anim-dot-3 { animation: gifDotWave 1.4s ease-in-out 0.4s infinite; }
+    .nav-anim-crown {
+      animation: gifWiggleCute 2.5s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .nav-anim-sparkle {
+      animation: gifTwinkle 1.5s ease-in-out infinite;
+      transform-origin: center;
+    }
+    .nav-btn-active .nav-anim-home,
+    .nav-btn-active .nav-anim-grid,
+    .nav-btn-active .nav-anim-chat,
+    .nav-btn-active .nav-anim-crown {
+      animation-duration: 1.55s;
+    }
+
+    /* Hide Scrollbars Cleanly */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Clamp helpers */
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-pink-100 selection:text-pink-700">
+
+  <!-- ============================================================ -->
+  <!-- PRELOADER SCREEN (Loads 0% -> 100% before entering shop)     -->
+  <!-- ============================================================ -->
+  <div id="preloaderOverlay" class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-gradient-to-br from-[#FFF3FA] via-[#FFF9FD] to-[#F4ECFF] transition-opacity duration-500">
+    <div class="flex flex-col items-center gap-4 px-6 text-center">
+      <div class="relative w-24 h-24 rounded-full p-1 bg-gradient-to-tr from-[#F5A8CA] via-[#D8B4FE] to-[#FFE2C6] shadow-glow">
+        <img id="preloaderLogo" src="https://i.postimg.cc/zvLzL3VW/IMG-3735.png" alt="Norivelle" class="w-full h-full object-cover rounded-full bg-white" onerror="this.src='https://placehold.co/160x160/FFEBF4/D96694?text=Norivelle'" />
+        <span class="absolute -bottom-1 -right-1 w-7 h-7 rounded-full bg-white border border-[#F5D6EA] text-nori-roseDeep flex items-center justify-center text-xs shadow-sm">✦</span>
+      </div>
+      <div class="space-y-1">
+        <h1 id="preloaderTitle" class="shop-title-cute text-3xl font-bold">Norivelle</h1>
+        <p class="text-xs text-nori-muted">กำลังเตรียมความน่ารักให้คุณหนูค่ะ...</p>
+      </div>
+      <div class="w-52 h-2 rounded-full bg-white/90 border border-[#F3DCED] overflow-hidden shadow-inner">
+        <div id="preloaderBar" class="h-full w-0 rounded-full bg-gradient-to-r from-[#F396BE] via-[#C6A2F7] to-[#F7C6DF] transition-all duration-150"></div>
+      </div>
+      <span id="preloaderPercent" class="text-[11px] font-semibold text-nori-lavenderDeep">0%</span>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- WELCOME IMAGE-ONLY CAROUSEL POPUP                            -->
+  <!-- ============================================================ -->
+  <div id="welcomePopupBackdrop" onclick="closeWelcomePopupOnBackdrop(event)" class="hidden fixed inset-0 z-[85] bg-[#3B2945]/45 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-full max-w-[360px] sm:max-w-[400px] rounded-[28px] overflow-hidden bg-white shadow-2xl border-2 border-white/90 animate-fade-up">
+      <!-- Close Button -->
+      <button type="button" onclick="closeWelcomePopup()" aria-label="ปิดป๊อปอัพต้อนรับ" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-nori-ink shadow-md flex items-center justify-center text-sm font-bold transition-transform active:scale-95">
+        ✕
+      </button>
+
+      <!-- Image-Only Slide Track -->
+      <div id="welcomeSliderViewport" class="relative w-full aspect-square overflow-hidden bg-[#FFF6FA] select-none">
+        <div id="welcomeSliderTrack" class="flex w-full h-full transition-transform duration-500 ease-out">
+          <!-- Injected by JS -->
+        </div>
+
+        <!-- Prev / Next Arrows (Shown when > 1 slide) -->
+        <button id="welcomePrevBtn" type="button" onclick="stepWelcomeSlide(-1)" aria-label="ภาพก่อนหน้า" class="hidden absolute left-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-nori-ink shadow flex items-center justify-center text-sm font-bold">
+          ‹
+        </button>
+        <button id="welcomeNextBtn" type="button" onclick="stepWelcomeSlide(1)" aria-label="ภาพถัดไป" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-white text-nori-ink shadow flex items-center justify-center text-sm font-bold">
+          ›
+        </button>
+
+        <!-- Dots Indicator -->
+        <div id="welcomeDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/75 backdrop-blur-sm">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MAIN APP SHELL (Consistent Layout Across All Devices)        -->
+  <!-- ============================================================ -->
+  <div class="min-h-screen w-full py-2 sm:py-5 px-2 sm:px-4" style="padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));">
+    <div class="max-w-4xl mx-auto rounded-[30px] bg-white/80 backdrop-blur-md border border-[#F5E2EF] shadow-soft overflow-hidden">
+
+      <!-- 1. TOP RUNNING ANNOUNCEMENT MARQUEE -->
+      <div class="marquee-wrapper w-full overflow-hidden bg-gradient-to-r from-[#FFF0F7] via-[#FDF4FF] to-[#FFF6EE] border-b border-[#F5E0EE] py-2">
+        <div id="topAnnouncementTrack" class="marquee-track text-xs font-medium text-[#7C5A7E]">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- 2. PILL CAPSULE SHOP HEADER (Matches Reference Layout) -->
+      <header class="px-3.5 sm:px-6 pt-4 pb-2">
+        <div class="pill-header rounded-full px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2.5 sm:gap-3.5">
+          <!-- Left: Logo + Sparkle + Brand Name + OPEN/CLOSED + Subtitle -->
+          <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
+            <button type="button" onclick="switchTab('home')" class="relative shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full p-[2.5px] bg-gradient-to-tr from-[#F4A6C9] via-[#D8B9FA] to-[#FDE2C8] shadow-sm transition-transform active:scale-95">
+              <img id="headerLogo" src="https://i.postimg.cc/zvLzL3VW/IMG-3735.png" alt="Norivelle Logo" class="w-full h-full object-cover rounded-full bg-white" onerror="this.src='https://placehold.co/120x120/FFEBF4/D96694?text=N'" />
+              <span class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-gradient-to-br from-[#F08AB6] to-[#B794F6] text-white border-2 border-white flex items-center justify-center text-[10px] leading-none shadow-xs">✦</span>
+            </button>
+
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 id="headerStoreName" class="shop-title-cute text-xl sm:text-2xl font-bold leading-tight truncate">Norivelle</h1>
+                <span id="headerStatusBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-[#E8FBF2] text-[#2B9A6E] border border-[#BDEFD9]">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#36B37E]"></span>
+                  OPEN
+                </span>
+              </div>
+              <p id="headerSubtitle" class="text-[11px] sm:text-xs text-nori-muted truncate mt-0.5">
+                พร้อมบริการด้วยใจ 24 ชั่วโมง ดูแลทุกรายละเอียดอย่างละมุน ✿
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Mini CD Music Player Button with Floating Notes -->
+          <div class="relative shrink-0" id="musicBtnContainer">
+            <button id="headerMusicBtn" type="button" onclick="toggleBackgroundMusic(event)" aria-label="เปิดหรือปิดเพลงประกอบ" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full p-[3px] bg-gradient-to-tr from-[#F4B3D1] via-[#D8B9FA] to-[#BFEAD9] shadow-sm transition-transform active:scale-95">
+              <div id="headerCdDisc" class="relative w-full h-full rounded-full overflow-hidden bg-white">
+                <img id="headerCdCover" src="https://i.postimg.cc/zvLzL3VW/IMG-3735.png" alt="Music CD" class="w-full h-full object-cover opacity-90" onerror="this.src='https://placehold.co/120x120/F5EAFF/8E69D6?text=♪'" />
+                <!-- CD Center Hole -->
+                <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white/95 border border-[#E7D4EE] shadow-inner"></span>
+              </div>
+              <!-- Music Note Badge -->
+              <span id="headerMusicIconBadge" class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#EDE3FF] text-nori-lavenderDeep border-2 border-white flex items-center justify-center text-[10px] font-bold shadow-xs">♪</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- ============================================================ -->
+      <!-- MAIN CONTENT VIEWS                                           -->
+      <!-- ============================================================ -->
+      <main class="px-3.5 sm:px-6 pt-3 pb-8">
+
+        <!-- ==================== VIEW 1: HOME ==================== -->
+        <section id="view-home" class="space-y-5 animate-fade-up">
+          <!-- Full-bleed Auto-Sliding Banner Carousel -->
+          <div class="relative rounded-[24px] overflow-hidden border border-[#F3DFED] shadow-card bg-white select-none" id="bannerCarouselViewport">
+            <div id="bannerTrack" class="flex w-full transition-transform duration-500 ease-out">
+              <!-- Injected by JS -->
+            </div>
+            <!-- Banner Slide Dots -->
+            <div id="bannerDots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/80 backdrop-blur-sm shadow-xs">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- Loyalty Points Checker (Cute & Minimal, No Example Pills) -->
+          <div class="rounded-[24px] bg-gradient-to-br from-[#FFFDFE] via-[#FFF6FA] to-[#F8F3FF] border border-[#F3DFED] shadow-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-[#FFE9F4] text-nori-roseDeep flex items-center justify-center text-sm shadow-xs shrink-0">
+                  ♥
+                </div>
+                <div class="min-w-0">
+                  <h2 class="text-sm sm:text-base font-bold text-nori-ink flex items-center gap-1.5 truncate">
+                    <span>เช็คแต้มสะสมคุณหนู</span>
+                    <span class="text-sm">🎀</span>
+                  </h2>
+                  <p class="text-[11px] text-nori-muted truncate">สะสมครบรับของขวัญสุดน่ารักจากทางร้าน</p>
+                </div>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#FFF8E8] text-[#B98838] border border-[#F5E2B8]">
+                ✦ Points
+              </span>
+            </div>
+
+            <!-- Horizontal Search Row (Same on All Devices) -->
+            <form onsubmit="handlePointsCheck(event)" class="flex items-center gap-2">
+              <div class="relative flex-1 min-w-0">
+                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-nori-rose text-xs pointer-events-none">✿</span>
+                <input id="pointsSearchInput" type="text" placeholder="พิมพ์ชื่อที่ใช้สั่งซื้อ..." class="w-full pl-8 pr-3.5 py-2.5 rounded-full bg-white border border-[#F0D9E9] text-xs sm:text-sm text-nori-ink placeholder:text-[#B9A7C0] focus:outline-none focus:border-nori-lavender focus:ring-2 focus:ring-purple-100 transition-all" />
+              </div>
+              <button type="submit" class="shrink-0 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#EF8BB5] to-[#B792F6] hover:opacity-95 shadow-glow active:scale-95 transition-all">
+                เช็คแต้ม ✦
+              </button>
+            </form>
+
+            <!-- Points Result Box -->
+            <div id="pointsResultArea" class="hidden"></div>
+          </div>
+
+          <!-- Home 1:1 Square Cards Grid (2 Columns Always, No Section Header) -->
+          <div id="homeCardsGrid" class="grid grid-cols-2 gap-3 sm:gap-4">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 2: GROUP / CATALOG ==================== -->
+        <section id="view-categories" class="hidden space-y-4 animate-fade-up">
+          <div class="rounded-[24px] bg-white border border-[#F3DFED] shadow-card p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-nori-ink">กลุ่มสินค้าทั้งหมด ✿</h2>
+                <p class="text-[11px] sm:text-xs text-nori-muted">แตะการ์ดเพื่อดูรายละเอียด 1:1 และลิงก์ตัวอย่างได้เลยค่ะ</p>
+              </div>
+              <span id="catalogCountBadge" class="px-3 py-1 rounded-full text-[11px] font-semibold bg-[#FAF1FF] text-nori-lavenderDeep border border-[#EAD9FA]">0 รายการ</span>
+            </div>
+
+            <!-- Search Box -->
+            <div class="relative">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-nori-muted text-xs">🔍</span>
+              <input id="catalogSearchInput" type="text" oninput="renderCatalog()" placeholder="ค้นหาชื่อสินค้า หรือหมวดหมู่..." class="w-full pl-9 pr-4 py-2.5 rounded-full bg-[#FCF8FB] border border-[#EEDCEB] text-xs sm:text-sm focus:outline-none focus:border-nori-lavender" />
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              <!-- Injected by JS -->
+            </div>
+          </div>
+
+          <!-- 3-Column Minimal Cute Product Grid (Consistent Across All Devices) -->
+          <div id="catalogGrid" class="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: CART & CHECKOUT ==================== -->
+        <section id="view-cart" class="hidden space-y-4 animate-fade-up">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold text-nori-ink">ตะกร้าสินค้าของคุณหนู 🎀</h2>
+              <p class="text-[11px] sm:text-xs text-nori-muted">ตรวจสอบรายการ สแกน QR ล็อคยอด และแนบสลิปได้เลยค่ะ</p>
+            </div>
+            <button type="button" onclick="switchTab('categories')" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#FFF0F7] text-nori-roseDeep border border-[#F5CEE2] hover:bg-[#FCE2EF]">
+              + เลือกสินค้าเพิ่ม
+            </button>
+          </div>
+          <div id="cartContentContainer">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: CONTACT ==================== -->
+        <section id="view-contact" class="hidden space-y-4 animate-fade-up">
+          <div id="contactPageContainer" class="max-w-xl mx-auto space-y-4">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: ADMIN BACKOFFICE ==================== -->
+        <section id="view-admin" class="hidden space-y-4 animate-fade-up">
+          <!-- Honest Demo Notice -->
+          <div class="rounded-2xl bg-[#FFF9EB] border border-[#F4DFB0] px-4 py-3 flex items-start gap-2.5">
+            <span class="text-base leading-none mt-0.5">👑</span>
+            <p class="text-[11px] sm:text-xs text-[#8A6732] leading-relaxed">
+              <strong>โหมดทดลองระบบหลังบ้าน (Demo):</strong> ข้อมูลที่แก้ไขจะบันทึกชั่วคราวในเบราว์เซอร์เครื่องนี้ (<code class="px-1 rounded bg-white/70">localStorage</code>) ยังไม่ได้เชื่อมต่อฐานข้อมูลจริงหรือระบบยืนยันตัวตนฝั่งเซิร์ฟเวอร์ค่ะ
+            </p>
+          </div>
+
+          <!-- Single-Row 5 Admin Sub-Tabs -->
+          <div class="rounded-full bg-white border border-[#F2DFEC] p-1.5 shadow-xs">
+            <div class="grid grid-cols-5 gap-1">
+              <button id="adminTab-store" type="button" onclick="switchAdminSubTab('store')" class="py-2 px-1 rounded-full text-[11px] sm:text-xs font-semibold text-center truncate transition-all">ข้อมูลร้าน</button>
+              <button id="adminTab-media" type="button" onclick="switchAdminSubTab('media')" class="py-2 px-1 rounded-full text-[11px] sm:text-xs font-semibold text-center truncate transition-all">แบนเนอร์</button>
+              <button id="adminTab-products" type="button" onclick="switchAdminSubTab('products')" class="py-2 px-1 rounded-full text-[11px] sm:text-xs font-semibold text-center truncate transition-all">สินค้า</button>
+              <button id="adminTab-points" type="button" onclick="switchAdminSubTab('points')" class="py-2 px-1 rounded-full text-[11px] sm:text-xs font-semibold text-center truncate transition-all">แต้มสะสม</button>
+              <button id="adminTab-orders" type="button" onclick="switchAdminSubTab('orders')" class="py-2 px-1 rounded-full text-[11px] sm:text-xs font-semibold text-center truncate transition-all">ออเดอร์</button>
+            </div>
+          </div>
+
+          <!-- Admin Active Sub-Tab Panel -->
+          <div id="adminPanelContainer">
+            <!-- Injected by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FLOATING DRAGGABLE MASCOT CART BUTTON (NO TEXT LABEL)        -->
+  <!-- ============================================================ -->
+  <button id="mascotCartBtn" type="button" aria-label="เปิดตะกร้าสินค้า" style="right: 16px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); touch-action: none;" class="fixed z-40 w-[68px] h-[68px] sm:w-[74px] sm:h-[74px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none focus:outline-none">
+    <div class="relative w-full h-full flex items-center justify-center mascot-bob">
+      <img src="https://i.postimg.cc/P5BTcdV5/mi-m-ch-x-83-20261213224118.png" alt="Cart Mascot" draggable="false" class="w-full h-full object-contain drop-shadow-md pointer-events-none" onerror="this.src='https://placehold.co/100x100/FFEBF4/D96694?text=Cart'" />
+      <span id="mascotCartBadge" class="hidden absolute -top-0.5 right-0 min-w-[22px] h-[22px] px-1.5 rounded-full bg-gradient-to-r from-[#EF79AC] to-[#B58DF4] text-white text-[11px] font-bold flex items-center justify-center border-2 border-white shadow-sm pointer-events-none">0</span>
+    </div>
+  </button>
+
+  <!-- ============================================================ -->
+  <!-- FLOATING BOTTOM NAVIGATION DOCK (4 TABS, KAWAII GIF ICONS)   -->
+  <!-- ============================================================ -->
+  <nav aria-label="เมนูหลัก" style="bottom: calc(12px + env(safe-area-inset-bottom, 0px));" class="fixed left-0 right-0 z-40 px-3 sm:px-6 pointer-events-none">
+    <div class="pointer-events-auto max-w-xl mx-auto glass-dock rounded-full shadow-dock px-2.5 sm:px-4 py-2 grid grid-cols-4 items-center">
+      <!-- Tab 1: หน้าแรก -->
+      <button id="nav-home" type="button" onclick="switchTab('home')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition-colors">
+        <span class="nav-gif-wrap">
+          <svg class="w-7 h-7 overflow-visible" viewBox="0 0 32 32" fill="none">
+            <g class="nav-anim-home">
+              <path d="M5 15.2L16 6.2L27 15.2" stroke="#E572A3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 14.5V24.5C8 25.88 9.12 27 10.5 27H21.5C22.88 27 24 25.88 24 24.5V14.5L16 8L8 14.5Z" fill="#FFE7F2" stroke="#D96A9B" stroke-width="1.8" stroke-linejoin="round"/>
+              <rect x="13.5" y="19" width="5" height="8" rx="2.5" fill="#C7A6F8" stroke="#9D79E3" stroke-width="1.3"/>
+              <circle cx="11.2" cy="17.5" r="1.3" fill="#F8B5D0"/>
+              <circle cx="20.8" cy="17.5" r="1.3" fill="#F8B5D0"/>
+            </g>
+            <path class="nav-anim-heart" d="M24.2 7.2C23.5 6.4 22.2 6.6 22 7.6C21.8 6.6 20.5 6.4 19.8 7.2C19.1 8 19.5 9.3 22 10.9C24.5 9.3 24.9 8 24.2 7.2Z" fill="#F277AA"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-medium">หน้าแรก</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-nori-rose opacity-0 transition-opacity"></span>
+      </button>
+
+      <!-- Tab 2: กลุ่ม -->
+      <button id="nav-categories" type="button" onclick="switchTab('categories')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition-colors">
+        <span class="nav-gif-wrap">
+          <svg class="w-7 h-7 overflow-visible" viewBox="0 0 32 32" fill="none">
+            <g class="nav-anim-grid">
+              <rect x="5" y="6" width="9.5" height="9.5" rx="3.2" fill="#FFD9EB" stroke="#E578A9" stroke-width="1.7"/>
+              <rect x="17.5" y="6" width="9.5" height="9.5" rx="3.2" fill="#E9DBFF" stroke="#A682EB" stroke-width="1.7"/>
+              <rect x="5" y="18" width="9.5" height="9.5" rx="3.2" fill="#FFF0D8" stroke="#E2A45A" stroke-width="1.7"/>
+              <rect x="17.5" y="18" width="9.5" height="9.5" rx="3.2" fill="#DDF9EE" stroke="#53B891" stroke-width="1.7"/>
+              <circle cx="9.75" cy="10.75" r="1.4" fill="#E578A9"/>
+              <circle cx="22.25" cy="22.75" r="1.4" fill="#53B891"/>
+            </g>
+            <path class="nav-anim-sparkle" d="M27.5 3.5L28.3 5.5L30.3 6.3L28.3 7.1L27.5 9.1L26.7 7.1L24.7 6.3L26.7 5.5L27.5 3.5Z" fill="#F082B2"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-medium">กลุ่ม</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-nori-rose opacity-0 transition-opacity"></span>
+      </button>
+
+      <!-- Tab 3: ติดต่อร้าน -->
+      <button id="nav-contact" type="button" onclick="switchTab('contact')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition-colors">
+        <span class="nav-gif-wrap">
+          <svg class="w-7 h-7 overflow-visible" viewBox="0 0 32 32" fill="none">
+            <g class="nav-anim-chat">
+              <path d="M6 10.5C6 7.46 8.46 5 11.5 5H21.5C24.54 5 27 7.46 27 10.5V17.5C27 20.54 24.54 23 21.5 23H13.6L8.2 26.8C7.54 27.26 6.65 26.79 6.65 25.98V22.4C6.24 21.05 6 19.35 6 17.5V10.5Z" fill="#EFE4FF" stroke="#A17CE8" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle class="nav-anim-dot-1" cx="12.2" cy="14" r="1.65" fill="#E87DA5"/>
+              <circle class="nav-anim-dot-2" cx="16.5" cy="14" r="1.65" fill="#A17CE8"/>
+              <circle class="nav-anim-dot-3" cx="20.8" cy="14" r="1.65" fill="#E6A55D"/>
+            </g>
+            <path class="nav-anim-heart" d="M27.8 4.8C27.2 4.1 26.1 4.3 25.9 5.1C25.7 4.3 24.6 4.1 24 4.8C23.4 5.5 23.8 6.6 25.9 7.9C28 6.6 28.4 5.5 27.8 4.8Z" fill="#F277AA"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-medium">ติดต่อร้าน</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-nori-rose opacity-0 transition-opacity"></span>
+      </button>
+
+      <!-- Tab 4: หลังบ้าน -->
+      <button id="nav-admin" type="button" onclick="switchTab('admin')" class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl transition-colors">
+        <span class="nav-gif-wrap">
+          <svg class="w-7 h-7 overflow-visible" viewBox="0 0 32 32" fill="none">
+            <g class="nav-anim-crown">
+              <path d="M5.5 11.5L10.5 16L16 8.5L21.5 16L26.5 11.5L24.5 23.5C24.3 24.7 23.25 25.6 22.03 25.6H9.97C8.75 25.6 7.7 24.7 7.5 23.5L5.5 11.5Z" fill="#FFF0CE" stroke="#DFA04E" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle cx="5.5" cy="10.2" r="1.8" fill="#F38BB7"/>
+              <circle cx="16" cy="7.2" r="2.1" fill="#B58FF5"/>
+              <circle cx="26.5" cy="10.2" r="1.8" fill="#F38BB7"/>
+              <circle cx="16" cy="19.5" r="1.7" fill="#E87DA5"/>
+              <circle cx="11.2" cy="20.2" r="1.2" fill="#B58FF5"/>
+              <circle cx="20.8" cy="20.2" r="1.2" fill="#B58FF5"/>
+            </g>
+            <path class="nav-anim-sparkle" d="M27.8 4.2L28.4 5.8L30 6.4L28.4 7L27.8 8.6L27.2 7L25.6 6.4L27.2 5.8L27.8 4.2Z" fill="#E4A754"/>
+          </svg>
+        </span>
+        <span class="text-[11px] font-medium">หลังบ้าน</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-nori-rose opacity-0 transition-opacity"></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ============================================================ -->
+  <!-- UNIVERSAL MODAL BACKDROP                                     -->
+  <!-- ============================================================ -->
+  <div id="modalBackdrop" onclick="closeModalOnBackdrop(event)" class="hidden fixed inset-0 z-[75] bg-[#3B2945]/45 backdrop-blur-sm flex items-center justify-center p-3.5 sm:p-5">
+    <div id="modalCard" class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-[28px] bg-white border border-[#F3DCEB] shadow-2xl animate-fade-up">
+      <!-- Modal content injected by JS -->
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- CUTE CENTER-SCREEN TOAST CONTAINER                           -->
+  <!-- ============================================================ -->
+  <div id="centerToastRoot" class="pointer-events-none fixed inset-0 z-[95]"></div>
+
+  <!-- ============================================================ -->
+  <!-- APPLICATION JAVASCRIPT                                       -->
+  <!-- ============================================================ -->
+  <script>
+    // ============================================================
+    // SECTION 1: CONSTANTS & DEFAULT DEMO STATE
+    // ============================================================
+    const STORAGE_KEY = 'norivelle_pastel_shop_v8';
+    const PREV_STORAGE_KEY = 'norivelle_pastel_shop_v7';
+    const BRAND_IMAGE_URL = 'https://i.postimg.cc/zvLzL3VW/IMG-3735.png';
+    const WELCOME_IMAGE_2_URL = 'https://i.postimg.cc/28qpcZY6/44E233AB-EF1B-41C5-B365-689B9A660837.jpg';
+    const BANNER_IMAGE_2_URL = 'https://i.postimg.cc/Bbn89CgV/IMG-1037.jpg';
+    const HOME_CARD_IMAGE_URL = 'https://i.postimg.cc/MG04g0X9/mi-m-ch-x-64-20261119072840.png';
+    const DEFAULT_STATE = {
+      store: {
+        name: 'Norivelle',
+        status: 'OPEN',
+        subtitle: 'พร้อมบริการด้วยใจ 24 ชั่วโมง ดูแลทุกรายละเอียดอย่างละมุน ✿',
+        announcement: '✨ ยินดีต้อนรับเข้าสู่ร้าน Norivelle นะคะ ยินดีดูแลคุณหนูทุกท่านค่ะ 🎀 สั่งซื้อครบทุกยอดรับแต้มสะสมสุดพิเศษ ✿',
+        logoUrl: BRAND_IMAGE_URL,
+        bankName: 'กสิกรไทย (KBank)',
+        bankAccountNumber: '123-4-56789-0',
+        bankAccountName: 'Norivelle Shop (Demo)',
+        bankQrPayload: '',
+        bankQrImage: '',
+        openHours: 'เปิดบริการทุกวัน 09:00 - 23:00 น.',
+        contact: {
+          lineHandle: '@norivelle.official',
+          lineUrl: 'https://line.me/R/ti/p/@norivelle.official',
+          igHandle: '@norivelle.shop',
+          igUrl: 'https://instagram.com/norivelle.shop',
+          fbHandle: 'Norivelle Official',
+          fbUrl: 'https://facebook.com/norivelle.official',
+          tiktokHandle: '@norivelle.studio',
+          tiktokUrl: 'https://tiktok.com/@norivelle.studio'
+        }
+      },
+      welcomeSlides: [
+        {
+          id: 'ws-1',
+          imageUrl: BRAND_IMAGE_URL,
+          alt: 'ยินดีต้อนรับสู่ Norivelle',
+          demoTheme: 'demo-pattern-rose'
+        },
+        {
+          id: 'ws-2',
+          imageUrl: WELCOME_IMAGE_2_URL,
+          alt: 'โปรโมชันต้อนรับ Norivelle',
+          demoTheme: 'demo-pattern-lavender'
+        }
+      ],
+      banners: [
+        {
+          id: 'bn-1',
+          imageUrl: BRAND_IMAGE_URL,
+          alt: 'Norivelle Signature Collection',
+          demoLabel: 'Norivelle Signature Banner',
+          demoTheme: 'demo-pattern-rose',
+          isDemo: false
+        },
+        {
+          id: 'bn-2',
+          imageUrl: BANNER_IMAGE_2_URL,
+          alt: 'Norivelle Banner 2',
+          demoLabel: 'Norivelle Banner 2',
+          demoTheme: 'demo-pattern-lavender',
+          isDemo: false
+        },
+        {
+          id: 'bn-3',
+          imageUrl: '',
+          alt: 'คอลเลกชันของตกแต่งใหม่ล่าสุด (Demo)',
+          demoLabel: 'Banner Slide 3 (Demo) — คอลเลกชันใหม่',
+          demoTheme: 'demo-pattern-peach',
+          isDemo: true
+        }
+      ],
+      homeCards: [
+        {
+          id: 'hc-1',
+          name: 'ตัวอย่างงาน',
+          imageUrl: HOME_CARD_IMAGE_URL,
+          linkUrl: 'https://norivelle.webnori9.workers.dev/',
+          demoTheme: 'demo-pattern-peach'
+        },
+        {
+          id: 'hc-2',
+          name: 'ติดต่อสั่งงาน',
+          imageUrl: HOME_CARD_IMAGE_URL,
+          linkUrl: 'https://line.me/ti/p/52g9gbGSfC',
+          demoTheme: 'demo-pattern-rose'
+        },
+        {
+          id: 'hc-3',
+          name: 'ส่องงาน',
+          imageUrl: HOME_CARD_IMAGE_URL,
+          linkUrl: 'https://www.facebook.com/profile.php?id=61551059671614',
+          demoTheme: 'demo-pattern-lavender'
+        },
+        {
+          id: 'hc-4',
+          name: 'คอร์สสอน',
+          imageUrl: HOME_CARD_IMAGE_URL,
+          linkUrl: 'https://course.norivelleex.workers.dev/',
+          demoTheme: 'demo-pattern-mint'
+        }
+      ],
+      products: [
+        {
+          id: 'p-course-web',
+          name: 'คอร์สสอนทำเว็บ',
+          category: 'สอน',
+          price: 1290,
+          shortDesc: 'ตัวอย่างภายในคอร์ส ✨ สอนทำเว็บร้านค้าสุดคิ้วท์',
+          fullDesc: 'ตัวอย่างภายในคอร์ส ✨',
+          imageUrl: 'https://i.postimg.cc/HWrHKK4j/814821AD-F6F7-4C07-946E-9190E1789F4C.jpg',
+          previewUrl: 'https://course.norivelleex.workers.dev/',
+          demoLabel: 'คอร์สสอนทำเว็บ',
+          demoTheme: 'demo-pattern-peach',
+          isHot: true,
+          recommended: true
+        },
+        {
+          id: 'p-puni-bunny',
+          name: 'Puni Bunny',
+          category: 'ตูน',
+          price: 99,
+          shortDesc: '🧸🌈 ดินแดนของคนรักความคิ้วท์ ✨🍓 รวมตูนโทนพาสเทลละมุน 20 เซ็ต',
+          fullDesc: '🧸🌈 ดินแดนของคนรักความคิ้วท์ ✨🍓\nรวมตูนสุดน่ารักโทนพาสเทลละมุน 💗\nทั้งเด็กผู้หญิง เด็กผู้ชาย ของจุ๊กจิ๊ก และสติ๊กเกอร์แบ๊ว ๆ ครบในกลุ่มเดียว 🎀☁️\nแต่งอะไรก็น่ารักขึ้นแบบ 300% !\n\n━━━━━━━━━━━━━━\n🌷 มีทั้งโทนหวานและโทนสดใส\n🫧 ทำสติ๊กเกอร์แชทได้\n💌 แพลนแอพ 20 เซ็ตสุดคุ้ม\n🐻 ตูนน่ารักทุกเซ็ต',
+          imageUrl: 'https://i.postimg.cc/JhYv5rFB/IMG-9454.jpg',
+          previewUrl: 'https://drive.google.com/drive/folders/1z7Q-sFxWxfBCyhwdi-jH72vOrj9HeEYC',
+          demoLabel: 'Puni Bunny',
+          demoTheme: 'demo-pattern-rose',
+          isHot: true,
+          recommended: true
+        },
+        {
+          id: 'p-hippo-jelly',
+          name: 'บ้านเยลลี่ของฮิปโป',
+          category: 'ของตกแต่ง',
+          price: 19,
+          shortDesc: '30คนแรก 19.- เท่าน้าน ของตกแต่งลงสีเฉพาะกลุ่ม 20 เซ็ต 🩷',
+          fullDesc: 'บ้านเยลลี่ของฮิปโป 🍬\n30คนแรก 19.- เท่าน้าน\nของตกแต่งลงสีเฉพาะกลุ่ม\nอัพทั้งหมด 20 เซ็ต 🩷',
+          imageUrl: 'https://i.postimg.cc/nrJkvNnd/IMG-0807.jpg',
+          previewUrl: 'https://drive.google.com/drive/folders/1pPLJVm8s4iUnqMchh2VrCTGzWirWNRhP',
+          demoLabel: 'บ้านเยลลี่ของฮิปโป',
+          demoTheme: 'demo-pattern-lavender',
+          isHot: true,
+          recommended: true
+        },
+        {
+          id: 'p-bunny-box',
+          name: 'Bunny Box',
+          category: 'Box',
+          price: 69,
+          shortDesc: 'บล็อกเฉพาะกลุ่มสุดคิ้วท์ แต่งง่าย ทยอยอัพงาน 15 - 20 บล็อก 🧺',
+          fullDesc: "𓂂 𓏸 יִ🎀 Bunny Box 🌸⟡🧸⋆ \nบล็อกเฉพาะกลุ่มสุดคิ้วท์ แต่งง่าย\nทยอยอัพงาน 15 - 20 บล็อก 🧺˓ ꒱ '\n🍵⋆ 𓏳 โปรเปลี่ยนแอด 69 .-\nรีบเขาก่อนอัพราคา แอดมินดึงเมลไวมั๊กๆ",
+          imageUrl: 'https://i.postimg.cc/qqw82RbH/IMG-0808.jpg',
+          previewUrl: 'https://drive.google.com/drive/folders/19V-kDU_Y-u6gDau526emO6iWsjdfk0ps',
+          demoLabel: 'Bunny Box',
+          demoTheme: 'demo-pattern-mint',
+          isHot: false,
+          recommended: true
+        }
+      ],
+      customers: [
+        { id: 'c-1', name: 'คุณมิ้นท์', points: 78, tier: 'Princess Member 👑', lastNote: 'สั่งซื้อ Puni Bunny (+10 แต้ม)' },
+        { id: 'c-2', name: 'คุณพลอย', points: 42, tier: 'Sweetie Member 🎀', lastNote: 'สั่งซื้อ Bunny Box (+5 แต้ม)' },
+        { id: 'c-3', name: 'คุณเนส', points: 120, tier: 'Royal Pastel VIP ✨', lastNote: 'สั่งซื้อ คอร์สสอนทำเว็บ (+64 แต้ม)' }
+      ],
+      orders: [
+        {
+          id: 'NV-2612-001',
+          customerName: 'คุณมิ้นท์',
+          lineId: 'mint.pastel',
+          items: [
+            { name: 'Puni Bunny', qty: 1, price: 99 },
+            { name: 'บ้านเยลลี่ของฮิปโป', qty: 1, price: 19 }
+          ],
+          total: 118,
+          note: 'ขอรับไฟล์ทางแชท LINE หลังตรวจสลิปนะคะ ขอบคุณค่ะ',
+          status: 'รอตรวจสอบ',
+          slipDataUrl: '',
+          isDemoSlip: true,
+          createdAt: '14 ธ.ค. 2569 • 09:10 น.'
+        }
+      ]
+    };
+
+    // Runtime App Variables
+    let state = null;
+    let cart = [];
+    let currentTab = 'home';
+    let currentCategoryFilter = 'ทั้งหมด';
+    let currentAdminSubTab = 'store';
+    let pendingSlipDataUrl = '';
+    let pendingSlipIsDemo = false;
+
+    // Banner & Welcome Carousels
+    let bannerIndex = 0;
+    let bannerTimer = null;
+    let welcomeIndex = 0;
+    let welcomeTimer = null;
+
+    // Music Player State
+    let musicPlaying = false;
+    let musicUserMuted = false;
+    let musicStartedOnce = false;
+    let musicLoop = null;
+    let musicSynth = null;
+    let floatingNoteInterval = null;
+
+    // Toast Timer
+    let activeToastTimer = null;
+
+    // ============================================================
+    // SECTION 2: STATE PERSISTENCE & UTILITIES
+    // ============================================================
+    function deepClone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatPrice(num) {
+      return Number(num || 0).toLocaleString('th-TH');
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            store: {
+              ...DEFAULT_STATE.store,
+              ...(parsed.store || {}),
+              contact: {
+                ...DEFAULT_STATE.store.contact,
+                ...((parsed.store && parsed.store.contact) || {})
+              }
+            },
+            welcomeSlides: Array.isArray(parsed.welcomeSlides) && parsed.welcomeSlides.length
+              ? parsed.welcomeSlides
+              : deepClone(DEFAULT_STATE.welcomeSlides),
+            banners: Array.isArray(parsed.banners) && parsed.banners.length
+              ? parsed.banners
+              : deepClone(DEFAULT_STATE.banners),
+            homeCards: Array.isArray(parsed.homeCards)
+              ? parsed.homeCards
+              : deepClone(DEFAULT_STATE.homeCards),
+            products: Array.isArray(parsed.products)
+              ? parsed.products
+              : deepClone(DEFAULT_STATE.products),
+            customers: Array.isArray(parsed.customers)
+              ? parsed.customers
+              : deepClone(DEFAULT_STATE.customers),
+            orders: Array.isArray(parsed.orders)
+              ? parsed.orders
+              : deepClone(DEFAULT_STATE.orders)
+          };
+        }
+
+        // Smooth migration from v7 while applying the updated 4 homeCards
+        const prevRaw = localStorage.getItem(PREV_STORAGE_KEY);
+        if (prevRaw) {
+          const prev = JSON.parse(prevRaw);
+          const merged = deepClone(DEFAULT_STATE);
+          if (prev.store) {
+            merged.store = {
+              ...merged.store,
+              ...prev.store,
+              bankAccountNumber: prev.store.bankAccountNumber || merged.store.bankAccountNumber,
+              contact: { ...merged.store.contact, ...(prev.store.contact || {}) }
+            };
+          }
+          if (Array.isArray(prev.welcomeSlides) && prev.welcomeSlides.length) merged.welcomeSlides = prev.welcomeSlides;
+          if (Array.isArray(prev.banners) && prev.banners.length) merged.banners = prev.banners;
+          if (Array.isArray(prev.products) && prev.products.length) merged.products = prev.products;
+          if (Array.isArray(prev.customers) && prev.customers.length) merged.customers = prev.customers;
+          if (Array.isArray(prev.orders) && prev.orders.length) merged.orders = prev.orders;
+          return merged;
+        }
+      } catch (err) {
+        console.warn('Could not load state from localStorage:', err);
+      }
+      return deepClone(DEFAULT_STATE);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('localStorage save warning (possibly quota exceeded by large image):', err);
+        showToast('บันทึกข้อมูลบางส่วนไม่สำเร็จ เนื่องจากรูปภาพมีขนาดใหญ่เกินพื้นที่ Demo ค่ะ', 'error');
+      }
+    }
+
+    function setupPwaManifest() {
+      try {
+        const manifest = {
+          name: `${state.store.name || 'Norivelle'} Boutique`,
+          short_name: state.store.name || 'Norivelle',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#FFF8FB',
+          theme_color: '#FFF4FA',
+          icons: [
+            {
+              src: state.store.logoUrl || BRAND_IMAGE_URL,
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const url = URL.createObjectURL(blob);
+        let link = document.querySelector('link[rel="manifest"]');
+        if (!link) {
+          link = document.createElement('link');
+          link.rel = 'manifest';
+          document.head.appendChild(link);
+        }
+        link.href = url;
+      } catch (_) {}
+    }
+
+    // ============================================================
+    // SECTION 3: MODAL, CUTE CENTER TOAST, CLIPBOARD & GALLERY HELPERS
+    // ============================================================
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modalBackdrop');
+      const card = document.getElementById('modalCard');
+      if (!backdrop || !card) return;
+      card.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      if (!backdrop) return;
+      backdrop.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOnBackdrop(event) {
+      if (event.target && event.target.id === 'modalBackdrop') {
+        closeModal();
+      }
+    }
+
+    // Cute Center-Screen Notification Toast with Sparkles & Progress Bar
+    function showToast(message, type = 'info') {
+      const root = document.getElementById('centerToastRoot');
+      if (!root) return;
+      if (activeToastTimer) clearTimeout(activeToastTimer);
+
+      const palette = {
+        success: {
+          icon: '🎀',
+          badgeBg: 'from-[#FFE8F3] to-[#F3E8FF]',
+          border: 'border-[#F3CDE4]',
+          bar: 'from-[#F187B7] to-[#B894F6]',
+          title: 'สำเร็จแล้วค่ะ ✦'
+        },
+        error: {
+          icon: '🌷',
+          badgeBg: 'from-[#FFEAEA] to-[#FFF0F6]',
+          border: 'border-[#F6C8D0]',
+          bar: 'from-[#F07D8F] to-[#F4A6C1]',
+          title: 'แจ้งเตือนเล็กน้อย'
+        },
+        info: {
+          icon: '✨',
+          badgeBg: 'from-[#F4ECFF] to-[#FFF0F8]',
+          border: 'border-[#E6D4F8]',
+          bar: 'from-[#B996F6] to-[#F096C1]',
+          title: 'Norivelle ✿'
+        }
+      };
+      const p = palette[type] || palette.info;
+
+      root.innerHTML = `
+        <div id="activeCenterToast" onclick="dismissCenterToast()" class="pointer-events-auto cursor-pointer fixed top-1/2 left-1/2 w-[86%] max-w-[320px] rounded-[26px] bg-white/95 backdrop-blur-md border-2 ${p.border} shadow-2xl p-4 text-center animate-toast-in">
+          <span class="toast-sparkle absolute -top-2.5 -left-2 text-nori-rose text-sm">✦</span>
+          <span class="toast-sparkle absolute -top-2 -right-2 text-nori-lavender text-base" style="animation-delay:0.4s;">♡</span>
+          <span class="toast-sparkle absolute -bottom-2 right-5 text-nori-gold text-xs" style="animation-delay:0.8s;">✿</span>
+          <div class="mx-auto w-11 h-11 rounded-full bg-gradient-to-br ${p.badgeBg} flex items-center justify-center text-xl shadow-xs mb-2">
+            ${p.icon}
+          </div>
+          <p class="text-[11px] font-bold text-nori-lavenderDeep mb-0.5">${p.title}</p>
+          <p class="text-xs sm:text-sm font-medium text-nori-ink leading-relaxed">${escapeHtml(message)}</p>
+          <div class="mt-3 h-1 w-full rounded-full bg-[#F7EDF4] overflow-hidden">
+            <div class="h-full rounded-full bg-gradient-to-r ${p.bar} animate-toast-progress"></div>
+          </div>
+        </div>
+      `;
+
+      activeToastTimer = setTimeout(() => {
+        dismissCenterToast();
+      }, 2600);
+    }
+
+    function dismissCenterToast() {
+      const el = document.getElementById('activeCenterToast');
+      if (!el) return;
+      el.classList.remove('animate-toast-in');
+      el.classList.add('animate-toast-out');
+      setTimeout(() => {
+        const root = document.getElementById('centerToastRoot');
+        if (root) root.innerHTML = '';
+      }, 220);
+    }
+
+    // iFrame-Safe Clipboard Copy Helper
+    function copyTextToClipboard(text, successMsg) {
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        textarea.setSelectionRange(0, textarea.value.length);
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        showToast(successMsg || 'คัดลอกเรียบร้อยแล้วค่ะ ✨', 'success');
+      } catch (err) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเองค่ะ', 'error');
+      }
+    }
+
+    // Gallery Image Upload Helper (Auto-compresses for localStorage Demo)
+    function handleAdminImageUpload(event, targetInputId, previewImgId) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้นค่ะ', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (loadEvent) {
+        const img = new Image();
+        img.onload = function () {
+          let finalDataUrl = loadEvent.target.result;
+          try {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            finalDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          } catch (_) {}
+
+          const inputEl = document.getElementById(targetInputId);
+          if (inputEl) inputEl.value = finalDataUrl;
+          if (previewImgId) {
+            const prevEl = document.getElementById(previewImgId);
+            if (prevEl) {
+              prevEl.src = finalDataUrl;
+              prevEl.classList.remove('hidden');
+            }
+          }
+          event.target.value = '';
+          showToast('เลือกรูปจากคลังเรียบร้อยแล้วค่ะ กดบันทึกได้เลย 📷', 'success');
+        };
+        img.onerror = function () {
+          showToast('ไม่สามารถอ่านไฟล์รูปภาพนี้ได้ กรุณาลองเลือกรูปอื่นค่ะ', 'error');
+        };
+        img.src = loadEvent.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Upload Shop Bank QR Image & Auto-Decode EMVCo Payload for Locked-Amount QR
+    function handleBankQrUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปภาพ QR Code เท่านั้นค่ะ', 'error');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function (loadEvent) {
+        const img = new Image();
+        img.onload = function () {
+          let decodedPayload = '';
+          try {
+            if (typeof jsQR !== 'undefined') {
+              const trySizes = [Math.min(1000, Math.max(img.width, img.height)), 600];
+              for (const maxDim of trySizes) {
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                  if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                  else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                }
+                const c = document.createElement('canvas');
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext('2d');
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                ctx.drawImage(img, 0, 0, w, h);
+                const imgData = ctx.getImageData(0, 0, w, h);
+                const qrResult = jsQR(imgData.data, w, h, { inversionAttempts: 'attemptBoth' });
+                if (qrResult && qrResult.data) {
+                  decodedPayload = qrResult.data.trim();
+                  break;
+                }
+              }
+            }
+          } catch (err) {
+            console.warn('QR decode attempt failed:', err);
+          }
+
+          // Resize image cleanly for localStorage fallback display
+          let savedImgData = loadEvent.target.result;
+          try {
+            const maxSave = 720;
+            let sw = img.width;
+            let sh = img.height;
+            if (sw > maxSave || sh > maxSave) {
+              if (sw > sh) { sh = Math.round((sh * maxSave) / sw); sw = maxSave; }
+              else { sw = Math.round((sw * maxSave) / sh); sh = maxSave; }
+            }
+            const sc = document.createElement('canvas');
+            sc.width = sw;
+            sc.height = sh;
+            sc.getContext('2d').drawImage(img, 0, 0, sw, sh);
+            savedImgData = sc.toDataURL('image/jpeg', 0.85);
+          } catch (_) {}
+
+          const imgInput = document.getElementById('admBankQrImage');
+          const payloadInput = document.getElementById('admBankQrPayload');
+          const statusEl = document.getElementById('admBankQrDecodeStatus');
+          if (imgInput) imgInput.value = savedImgData;
+
+          if (decodedPayload && decodedPayload.startsWith('000201')) {
+            if (payloadInput) payloadInput.value = decodedPayload;
+            if (statusEl) {
+              statusEl.textContent = '✓ อ่านโค้ด QR ธนาคารสำเร็จ พร้อมล็อคยอดอัตโนมัติตามราคาในตะกร้าแล้วค่ะ';
+              statusEl.className = 'text-[11px] font-medium text-[#2F9E6E] mt-1';
+            }
+            showToast('อ่านโค้ด QR ธนาคารสำเร็จ! พร้อมล็อคยอดอัตโนมัติแล้วค่ะ 💳✨', 'success');
+          } else {
+            if (payloadInput && decodedPayload) payloadInput.value = decodedPayload;
+            if (statusEl) {
+              statusEl.textContent = 'บันทึกรูป QR ของร้านแล้ว (หากต้องการล็อคยอดอัตโนมัติ แนะนำใช้รูป QR รับเงินมาตรฐานจากแอปธนาคารที่คมชัดค่ะ)';
+              statusEl.className = 'text-[11px] text-nori-muted mt-1';
+            }
+            showToast('อัปโหลดรูป QR เรียบร้อยแล้วค่ะ กดบันทึกการตั้งค่าได้เลย 📷', 'info');
+          }
+          event.target.value = '';
+        };
+        img.onerror = function () {
+          showToast('ไม่สามารถอ่านรูป QR นี้ได้ กรุณาลองเลือกรูปอื่นค่ะ', 'error');
+        };
+        img.src = loadEvent.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Smart Auto-Split Between Product Description & Preview Link Fields
+    function extractFirstUrl(text) {
+      const match = String(text || '').match(/https?:\/\/[^\s"'<>]+/i);
+      return match ? match[0].replace(/[),.;]+$/, '') : '';
+    }
+
+    function stripAllUrls(text) {
+      return String(text || '')
+        .replace(/https?:\/\/[^\s"'<>]+/gi, '')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function handleSmartDescLinkInput(sourceType, descInputId, linkInputId) {
+      const descEl = document.getElementById(descInputId);
+      const linkEl = document.getElementById(linkInputId);
+      if (!linkEl) return;
+
+      if (sourceType === 'desc' && descEl) {
+        const rawDesc = descEl.value;
+        const foundUrl = extractFirstUrl(rawDesc);
+        if (foundUrl) {
+          descEl.value = stripAllUrls(rawDesc);
+          linkEl.value = foundUrl;
+          showToast('ย้ายลิงก์ไปไว้ที่ช่องลิงก์ตัวอย่างให้อัตโนมัติแล้วค่ะ ✨', 'info');
+        }
+      } else if (sourceType === 'link') {
+        const rawLink = linkEl.value;
+        const foundUrl = extractFirstUrl(rawLink);
+        if (foundUrl && rawLink.trim() !== foundUrl) {
+          linkEl.value = foundUrl;
+          showToast('ตัดรายละเอียดออกและคงเหลือเฉพาะลิงก์เรียบร้อยแล้วค่ะ ✨', 'info');
+        }
+      }
+    }
+
+    function scheduleSmartDescLink(sourceType, descInputId, linkInputId) {
+      setTimeout(() => handleSmartDescLinkInput(sourceType, descInputId, linkInputId), 0);
+    }
+
+    // ============================================================
+    // SECTION 4: PASTEL MUSIC BOX AUDIO & FLOATING NOTES
+    // ============================================================
+    function spawnFloatingMusicNote() {
+      const container = document.getElementById('musicBtnContainer');
+      if (!container || !musicPlaying) return;
+      const notes = ['♪', '♫', '♬', '✦', '♡'];
+      const colors = ['#E879A8', '#A57EEB', '#F09BB8', '#7EC6B2', '#E5B263'];
+      const span = document.createElement('span');
+      span.className = 'floating-music-note';
+      span.textContent = notes[Math.floor(Math.random() * notes.length)];
+      span.style.color = colors[Math.floor(Math.random() * colors.length)];
+      span.style.left = `${14 + Math.random() * 24}px`;
+      span.style.top = `${4 + Math.random() * 14}px`;
+      span.style.setProperty('--nx1', `${(Math.random() - 0.5) * 20}px`);
+      span.style.setProperty('--nx2', `${(Math.random() - 0.5) * 38}px`);
+      container.appendChild(span);
+      setTimeout(() => span.remove(), 1950);
+    }
+
+    function updateMusicUI() {
+      const disc = document.getElementById('headerCdDisc');
+      const badge = document.getElementById('headerMusicIconBadge');
+      if (disc) disc.classList.toggle('cd-spinning', musicPlaying);
+      if (badge) {
+        badge.textContent = musicPlaying ? '♪' : '✕';
+        badge.className = musicPlaying
+          ? 'absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-gradient-to-br from-[#F18DB9] to-[#B692F6] text-white border-2 border-white flex items-center justify-center text-[10px] font-bold shadow-xs'
+          : 'absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#F2EBF5] text-nori-muted border-2 border-white flex items-center justify-center text-[9px] font-bold shadow-xs';
+      }
+      if (musicPlaying) {
+        if (!floatingNoteInterval) {
+          spawnFloatingMusicNote();
+          floatingNoteInterval = setInterval(spawnFloatingMusicNote, 650);
+        }
+      } else if (floatingNoteInterval) {
+        clearInterval(floatingNoteInterval);
+        floatingNoteInterval = null;
+      }
+    }
+
+    async function startBackgroundMusic() {
+      if (musicPlaying || typeof Tone === 'undefined') return;
+      try {
+        await Tone.start();
+        if (!musicSynth) {
+          musicSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.04, decay: 0.45, sustain: 0.12, release: 1.1 }
+          }).toDestination();
+          musicSynth.volume.value = -16;
+
+          const melody = [
+            'C5', 'E5', 'G5', 'B5',
+            'A5', 'G5', 'E5', 'D5',
+            'F5', 'A5', 'C6', 'G5',
+            'E5', 'D5', 'C5', null
+          ];
+          let step = 0;
+          musicLoop = new Tone.Loop((time) => {
+            const note = melody[step % melody.length];
+            if (note) {
+              musicSynth.triggerAttackRelease(note, '8n', time);
+            }
+            step++;
+          }, '4n');
+        }
+        Tone.Transport.bpm.value = 104;
+        if (musicLoop.state !== 'started') musicLoop.start(0);
+        if (Tone.Transport.state !== 'started') Tone.Transport.start();
+        musicPlaying = true;
+        musicStartedOnce = true;
+        updateMusicUI();
+      } catch (err) {
+        console.warn('Audio unlock waiting for gesture:', err);
+      }
+    }
+
+    function stopBackgroundMusic() {
+      try {
+        if (typeof Tone !== 'undefined' && Tone.Transport.state === 'started') {
+          Tone.Transport.pause();
+        }
+      } catch (_) {}
+      musicPlaying = false;
+      updateMusicUI();
+    }
+
+    function toggleBackgroundMusic(event) {
+      if (event) event.stopPropagation();
+      if (musicPlaying) {
+        musicUserMuted = true;
+        stopBackgroundMusic();
+        showToast('ปิดเสียงเพลงบรรเลงแล้วค่ะ 🔇', 'info');
+      } else {
+        musicUserMuted = false;
+        startBackgroundMusic();
+        showToast('เปิดเสียงเพลงบรรเลงพาสเทลแล้วค่ะ 🎵', 'info');
+      }
+    }
+
+    function initAutoPlayMusicOnFirstTap() {
+      const unlockHandler = (e) => {
+        if (musicUserMuted || musicPlaying) return;
+        const btn = document.getElementById('headerMusicBtn');
+        if (btn && btn.contains(e.target)) return;
+        startBackgroundMusic();
+      };
+      ['pointerdown', 'touchstart', 'click'].forEach((evt) => {
+        document.addEventListener(evt, unlockHandler, { passive: true });
+      });
+    }
+
+    // ============================================================
+    // SECTION 5: PRELOADER & IMAGE-ONLY WELCOME POPUP
+    // ============================================================
+    function runPreloader() {
+      const overlay = document.getElementById('preloaderOverlay');
+      const bar = document.getElementById('preloaderBar');
+      const pct = document.getElementById('preloaderPercent');
+      const logo = document.getElementById('preloaderLogo');
+      const title = document.getElementById('preloaderTitle');
+      if (logo) logo.src = state.store.logoUrl || BRAND_IMAGE_URL;
+      if (title) title.textContent = state.store.name || 'Norivelle';
+
+      let progress = 0;
+      const interval = setInterval(() => {
+        progress = Math.min(100, progress + Math.floor(14 + Math.random() * 18));
+        if (bar) bar.style.width = `${progress}%`;
+        if (pct) pct.textContent = `${progress}%`;
+        if (progress >= 100) {
+          clearInterval(interval);
+          setTimeout(() => {
+            if (overlay) {
+              overlay.classList.add('opacity-0', 'pointer-events-none');
+              setTimeout(() => {
+                overlay.classList.add('hidden');
+                openWelcomePopup();
+              }, 420);
+            }
+          }, 180);
+        }
+      }, 95);
+    }
+
+    function renderWelcomePopupSlides() {
+      const slides = state.welcomeSlides && state.welcomeSlides.length
+        ? state.welcomeSlides
+        : DEFAULT_STATE.welcomeSlides;
+      const track = document.getElementById('welcomeSliderTrack');
+      const dots = document.getElementById('welcomeDots');
+      const prevBtn = document.getElementById('welcomePrevBtn');
+      const nextBtn = document.getElementById('welcomeNextBtn');
+      if (!track || !dots) return;
+
+      if (welcomeIndex >= slides.length) welcomeIndex = 0;
+
+      track.innerHTML = slides.map((s, idx) => {
+        if (s.imageUrl) {
+          return `
+            <div class="w-full h-full shrink-0 bg-[#FFF7FB]">
+              <img src="${escapeHtml(s.imageUrl)}" alt="${escapeHtml(s.alt || 'Welcome')}" class="w-full h-full object-cover block" onerror="this.src='https://placehold.co/600x600/FFEBF4/D96694?text=Welcome+Demo'" />
+            </div>
+          `;
+        }
+        return `
+          <div class="w-full h-full shrink-0 ${s.demoTheme || 'demo-pattern-rose'} flex flex-col items-center justify-center p-6 text-center">
+            <span class="px-3 py-1 rounded-full bg-white/90 text-[11px] font-semibold text-nori-lavenderDeep mb-2">ภาพต้อนรับ (Demo)</span>
+            <p class="text-sm font-bold text-nori-ink">${escapeHtml(s.alt || `สไลด์ต้อนรับ #${idx + 1}`)}</p>
+          </div>
+        `;
+      }).join('');
+
+      const multi = slides.length > 1;
+      if (prevBtn) prevBtn.classList.toggle('hidden', !multi);
+      if (nextBtn) nextBtn.classList.toggle('hidden', !multi);
+
+      dots.classList.toggle('hidden', !multi);
+      dots.innerHTML = slides.map((_, idx) => `
+        <button type="button" onclick="goToWelcomeSlide(${idx})" aria-label="สไลด์ ${idx + 1}" class="h-1.5 rounded-full transition-all ${idx === welcomeIndex ? 'w-5 bg-nori-roseDeep' : 'w-1.5 bg-[#DEC9E5]'}"></button>
+      `).join('');
+
+      track.style.transform = `translateX(-${welcomeIndex * 100}%)`;
+    }
+
+    function openWelcomePopup() {
+      const backdrop = document.getElementById('welcomePopupBackdrop');
+      if (!backdrop) return;
+      welcomeIndex = 0;
+      renderWelcomePopupSlides();
+      backdrop.classList.remove('hidden');
+      startWelcomeAutoSlide();
+    }
+
+    function closeWelcomePopup() {
+      const backdrop = document.getElementById('welcomePopupBackdrop');
+      if (backdrop) backdrop.classList.add('hidden');
+      stopWelcomeAutoSlide();
+      if (!musicUserMuted && !musicPlaying) {
+        startBackgroundMusic();
+      }
+    }
+
+    function closeWelcomePopupOnBackdrop(event) {
+      if (event.target && event.target.id === 'welcomePopupBackdrop') {
+        closeWelcomePopup();
+      }
+    }
+
+    function goToWelcomeSlide(idx) {
+      const len = (state.welcomeSlides || []).length;
+      if (!len) return;
+      welcomeIndex = (idx + len) % len;
+      renderWelcomePopupSlides();
+      startWelcomeAutoSlide();
+    }
+
+    function stepWelcomeSlide(delta) {
+      goToWelcomeSlide(welcomeIndex + delta);
+    }
+
+    function startWelcomeAutoSlide() {
+      stopWelcomeAutoSlide();
+      if ((state.welcomeSlides || []).length > 1) {
+        welcomeTimer = setInterval(() => {
+          welcomeIndex = (welcomeIndex + 1) % state.welcomeSlides.length;
+          renderWelcomePopupSlides();
+        }, 3500);
+      }
+    }
+
+    function stopWelcomeAutoSlide() {
+      if (welcomeTimer) {
+        clearInterval(welcomeTimer);
+        welcomeTimer = null;
+      }
+    }
+
+    function initWelcomeSwipe() {
+      const viewport = document.getElementById('welcomeSliderViewport');
+      if (!viewport) return;
+      let startX = 0;
+      viewport.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+      viewport.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) stepWelcomeSlide(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
+
+    // ============================================================
+    // SECTION 6: HEADER, BANNER CAROUSEL, POINTS & HOME 1:1 CARDS
+    // ============================================================
+    function renderHeader() {
+      const st = state.store;
+      const track = document.getElementById('topAnnouncementTrack');
+      if (track) {
+        const msg = escapeHtml(st.announcement || 'ยินดีต้อนรับเข้าสู่ร้าน Norivelle ค่ะ ✨');
+        const chunk = `<span class="inline-flex items-center gap-3 px-6"><span class="w-1.5 h-1.5 rounded-full bg-nori-rose"></span><span>${msg}</span></span>`;
+        track.innerHTML = chunk.repeat(4);
+      }
+
+      const logo = document.getElementById('headerLogo');
+      const cdCover = document.getElementById('headerCdCover');
+      const logoSrc = st.logoUrl || BRAND_IMAGE_URL;
+      if (logo) logo.src = logoSrc;
+      if (cdCover) cdCover.src = logoSrc;
+
+      const nameEl = document.getElementById('headerStoreName');
+      if (nameEl) nameEl.textContent = st.name || 'Norivelle';
+
+      const subEl = document.getElementById('headerSubtitle');
+      if (subEl) subEl.textContent = st.subtitle || '';
+
+      const badge = document.getElementById('headerStatusBadge');
+      if (badge) {
+        const isOpen = st.status !== 'CLOSED';
+        badge.className = isOpen
+          ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-[#E8FBF2] text-[#2B9A6E] border border-[#BDEFD9]'
+          : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-[#FFEBF1] text-[#D1547F] border border-[#F8C8D7]';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${isOpen ? 'bg-[#36B37E]' : 'bg-[#E56893]'}"></span>${isOpen ? 'OPEN' : 'CLOSED'}`;
+      }
+      document.title = `${st.name || 'Norivelle'} — Pastel Minimal Boutique`;
+    }
+
+    function renderBanners() {
+      const banners = state.banners && state.banners.length ? state.banners : DEFAULT_STATE.banners;
+      const track = document.getElementById('bannerTrack');
+      const dots = document.getElementById('bannerDots');
+      if (!track || !dots) return;
+      if (bannerIndex >= banners.length) bannerIndex = 0;
+
+      track.innerHTML = banners.map((b, idx) => {
+        if (b.imageUrl) {
+          return `
+            <div class="w-full shrink-0 aspect-[16/7] sm:aspect-[16/6.5] bg-[#FFF7FB]">
+              <img src="${escapeHtml(b.imageUrl)}" alt="${escapeHtml(b.alt || `Banner ${idx + 1}`)}" class="w-full h-full object-cover block" onerror="this.src='https://placehold.co/1200x500/FFEBF4/D96694?text=Norivelle+Banner'" />
+            </div>
+          `;
+        }
+        return `
+          <div class="w-full shrink-0 aspect-[16/7] sm:aspect-[16/6.5] ${b.demoTheme || 'demo-pattern-peach'} flex flex-col items-center justify-center p-4 text-center">
+            <span class="px-3 py-1 rounded-full bg-white/90 text-[11px] font-semibold text-nori-lavenderDeep mb-1.5 shadow-xs">ภาพแบนเนอร์ตัวอย่าง (Demo)</span>
+            <p class="text-xs sm:text-base font-bold text-nori-ink">${escapeHtml(b.demoLabel || b.alt || `Banner #${idx + 1}`)}</p>
+          </div>
+        `;
+      }).join('');
+
+      dots.classList.toggle('hidden', banners.length <= 1);
+      dots.innerHTML = banners.map((_, idx) => `
+        <button type="button" onclick="goToBanner(${idx})" aria-label="แบนเนอร์ ${idx + 1}" class="h-1.5 rounded-full transition-all ${idx === bannerIndex ? 'w-5 bg-nori-lavenderDeep' : 'w-1.5 bg-[#DECBE6]'}"></button>
+      `).join('');
+
+      track.style.transform = `translateX(-${bannerIndex * 100}%)`;
+    }
+
+    function goToBanner(idx) {
+      const len = (state.banners || []).length;
+      if (!len) return;
+      bannerIndex = (idx + len) % len;
+      renderBanners();
+      startBannerAutoSlide();
+    }
+
+    function startBannerAutoSlide() {
+      if (bannerTimer) clearInterval(bannerTimer);
+      if ((state.banners || []).length > 1) {
+        bannerTimer = setInterval(() => {
+          bannerIndex = (bannerIndex + 1) % state.banners.length;
+          renderBanners();
+        }, 4000);
+      }
+    }
+
+    function initBannerInteractions() {
+      const vp = document.getElementById('bannerCarouselViewport');
+      if (!vp) return;
+      vp.addEventListener('mouseenter', () => { if (bannerTimer) clearInterval(bannerTimer); });
+      vp.addEventListener('mouseleave', () => startBannerAutoSlide());
+      let startX = 0;
+      vp.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+      vp.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (Math.abs(dx) > 40) goToBanner(bannerIndex + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    }
+
+    // Loyalty Points Checker (No "คุณหนูคนน่ารัก" label)
+    function handlePointsCheck(event) {
+      event.preventDefault();
+      const input = document.getElementById('pointsSearchInput');
+      const resultEl = document.getElementById('pointsResultArea');
+      if (!input || !resultEl) return;
+
+      const query = input.value.trim().toLowerCase();
+      if (!query) {
+        showToast('กรุณาพิมพ์ชื่อที่ใช้สั่งซื้อก่อนเช็คแต้มค่ะ ✿', 'error');
+        return;
+      }
+
+      const found = (state.customers || []).find((c) => c.name.toLowerCase().includes(query));
+      resultEl.classList.remove('hidden');
+
+      if (!found) {
+        resultEl.innerHTML = `
+          <div class="rounded-2xl bg-white border border-[#F3DCED] p-3.5 text-center space-y-1 animate-fade-up">
+            <p class="text-xs sm:text-sm font-semibold text-nori-ink">ยังไม่พบชื่อ "${escapeHtml(input.value.trim())}" ในระบบสะสมแต้มค่ะ 🌷</p>
+            <p class="text-[11px] text-nori-muted">สั่งซื้อสินค้าครั้งแรกในหน้าตะกร้าเพื่อเริ่มสะสมแต้มได้เลยนะคะ</p>
+          </div>
+        `;
+        return;
+      }
+
+      const goal = found.points >= 100 ? 200 : 100;
+      const pct = Math.min(100, Math.round((found.points / goal) * 100));
+
+      resultEl.innerHTML = `
+        <div class="rounded-2xl bg-white border border-[#F1DCEC] p-3.5 sm:p-4 space-y-2.5 shadow-xs animate-fade-up">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-nori-ink">${escapeHtml(found.name)}</h3>
+            </div>
+            <div class="text-right">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#F8F1FF] text-nori-lavenderDeep border border-[#E7D8FA]">${escapeHtml(found.tier || 'Cute Member ✿')}</span>
+              <p class="mt-0.5 text-base sm:text-lg font-bold text-nori-roseDeep">${formatPrice(found.points)} <span class="text-xs font-medium text-nori-muted">แต้ม</span></p>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="flex justify-between text-[11px] text-nori-muted">
+              <span>ความคืบหน้าสู่เป้าหมายถัดไป (${goal} แต้ม)</span>
+              <span class="font-semibold text-nori-lavenderDeep">${pct}%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-[#F8EEF5] overflow-hidden">
+              <div class="h-full rounded-full bg-gradient-to-r from-[#F08CB8] to-[#B693F6]" style="width:${pct}%"></div>
+            </div>
+          </div>
+          <p class="text-[11px] text-nori-muted">ประวัติล่าสุด: ${escapeHtml(found.lastNote || 'สมาชิก Norivelle')}</p>
+        </div>
+      `;
+    }
+
+    // Home 1:1 Square Cards (2 Columns Always)
+    function renderHomeCards() {
+      const grid = document.getElementById('homeCardsGrid');
+      if (!grid) return;
+      const cards = state.homeCards || [];
+      if (!cards.length) {
+        grid.innerHTML = `
+          <div class="col-span-2 rounded-[22px] bg-white border border-[#F3E1EE] p-6 text-center text-xs text-nori-muted">
+            ยังไม่มีการ์ดหน้าแรก สามารถเพิ่มได้ที่ <strong>หลังบ้าน &gt; แบนเนอร์</strong> ค่ะ
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = cards.map((card, idx) => {
+        const hasLink = Boolean(card.linkUrl && card.linkUrl.trim());
+        const actionAttr = hasLink
+          ? `onclick="window.open('${escapeHtml(card.linkUrl.trim())}', '_blank', 'noopener')"`
+          : `onclick="switchTab('categories')"`;
+
+        return `
+          <button type="button" ${actionAttr} class="group text-left rounded-[22px] bg-white border border-[#F3DFEE] shadow-card overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-soft active:scale-[0.99]">
+            <div class="relative w-full aspect-square overflow-hidden ${card.demoTheme || 'demo-pattern-rose'}">
+              ${card.imageUrl
+                ? `<img src="${escapeHtml(card.imageUrl)}" alt="${escapeHtml(card.name)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.src='https://placehold.co/600x600/FFEBF4/D96694?text=Demo+1:1'" />`
+                : `<div class="w-full h-full flex flex-col items-center justify-center p-3 text-center">
+                     <span class="w-10 h-10 rounded-2xl bg-white/90 flex items-center justify-center text-lg shadow-xs mb-2">🖼️</span>
+                     <span class="px-2.5 py-0.5 rounded-full bg-white/90 text-[10px] font-semibold text-nori-lavenderDeep">ภาพตัวอย่าง (Demo)</span>
+                     <span class="text-[10px] text-nori-muted mt-1">ขนาด 1:1 • #${idx + 1}</span>
+                   </div>`
+              }
+            </div>
+            <div class="px-3 py-2.5 flex items-center justify-between gap-2 bg-white">
+              <span class="text-xs sm:text-sm font-semibold text-nori-ink truncate">${escapeHtml(card.name)}</span>
+              <span class="shrink-0 w-6 h-6 rounded-full bg-[#FFF0F7] text-nori-roseDeep flex items-center justify-center text-xs font-bold group-hover:bg-nori-rose group-hover:text-white transition-colors">›</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // ============================================================
+    // SECTION 7: GROUP CATALOG & 1:1 PRODUCT POPUP MODAL
+    // ============================================================
+    function renderCatalog() {
+      const products = state.products || [];
+      const searchEl = document.getElementById('catalogSearchInput');
+      const filterBar = document.getElementById('categoryFilterBar');
+      const grid = document.getElementById('catalogGrid');
+      const countBadge = document.getElementById('catalogCountBadge');
+      if (!grid || !filterBar) return;
+
+      const cats = ['ทั้งหมด', ...Array.from(new Set(products.map((p) => p.category || 'ทั่วไป')))];
+      if (!cats.includes(currentCategoryFilter)) currentCategoryFilter = 'ทั้งหมด';
+
+      filterBar.innerHTML = cats.map((cat) => {
+        const active = cat === currentCategoryFilter;
+        return `
+          <button type="button" onclick="selectCategoryFilter('${escapeHtml(cat)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all ${active
+            ? 'bg-gradient-to-r from-[#EF8BB5] to-[#B792F6] text-white shadow-xs'
+            : 'bg-[#FAF5FA] text-nori-muted hover:text-nori-ink border border-[#EFE0EC]'}">
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+
+      const q = (searchEl ? searchEl.value : '').trim().toLowerCase();
+      const filtered = products.filter((p) => {
+        const matchCat = currentCategoryFilter === 'ทั้งหมด' || (p.category || 'ทั่วไป') === currentCategoryFilter;
+        const matchQ = !q
+          || p.name.toLowerCase().includes(q)
+          || (p.category || '').toLowerCase().includes(q)
+          || (p.shortDesc || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (countBadge) countBadge.textContent = `${filtered.length} รายการ`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="col-span-3 rounded-[22px] bg-white border border-[#F3E1EE] p-8 text-center space-y-1">
+            <p class="text-sm font-semibold text-nori-ink">ไม่พบสินค้าที่ค้นหาค่ะ 🌷</p>
+            <p class="text-xs text-nori-muted">ลองเปลี่ยนคำค้นหาหรือเลือกดูหมวด "ทั้งหมด" นะคะ</p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((p) => `
+        <div onclick="openProductModal('${escapeHtml(p.id)}')" class="group cursor-pointer rounded-[20px] bg-white border border-[#F3DFEE] shadow-card overflow-hidden flex flex-col transition-all hover:-translate-y-0.5 hover:shadow-soft">
+          <!-- 1:1 Image Area -->
+          <div class="relative w-full aspect-square overflow-hidden ${p.demoTheme || 'demo-pattern-rose'}">
+            ${p.imageUrl
+              ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" onerror="this.src='https://placehold.co/500x500/FFEBF4/D96694?text=Demo'" />`
+              : `<div class="w-full h-full flex flex-col items-center justify-center p-2 text-center">
+                   <span class="px-2 py-0.5 rounded-full bg-white/90 text-[9px] font-semibold text-nori-lavenderDeep">Demo</span>
+                   <span class="text-[10px] text-nori-muted mt-1 line-clamp-2">${escapeHtml(p.demoLabel || p.name)}</span>
+                 </div>`
+            }
+            ${p.isHot ? `<span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-gradient-to-r from-[#F07EAE] to-[#F7A88C] text-white shadow-xs">Hot ✦</span>` : ''}
+            <button type="button" onclick="event.stopPropagation(); openProductSamplePreview('${escapeHtml(p.id)}')" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[9px] font-semibold bg-white/90 hover:bg-white text-nori-lavenderDeep border border-[#EBDDF8] shadow-xs">
+              ตัวอย่าง
+            </button>
+          </div>
+
+          <!-- Minimal Cute Card Body (No Category Pill, No Points Label) -->
+          <div class="p-2.5 sm:p-3 flex flex-col flex-1 justify-between gap-2">
+            <div class="space-y-0.5">
+              <h3 class="text-[11px] sm:text-sm font-bold text-nori-ink leading-snug line-clamp-2">${escapeHtml(p.name)}</h3>
+              <p class="text-[10px] sm:text-[11px] text-nori-muted line-clamp-2 leading-relaxed">${escapeHtml(p.shortDesc || '')}</p>
+            </div>
+            <div class="flex items-center justify-between gap-1 pt-1">
+              <span class="text-xs sm:text-sm font-bold text-nori-roseDeep">฿${formatPrice(p.price)}</span>
+              <button type="button" onclick="event.stopPropagation(); addToCart('${escapeHtml(p.id)}')" class="px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold text-white bg-gradient-to-r from-[#EF8BB5] to-[#B792F6] hover:opacity-95 active:scale-95 transition-all">
+                + ใส่ตะกร้า
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectCategoryFilter(cat) {
+      currentCategoryFilter = cat;
+      renderCatalog();
+    }
+
+    // Product Detail Popup (Consistent 1:1 Image, Left = ดูตัวอย่าง, Right = Cart Icon)
+    function openProductModal(productId) {
+      const p = (state.products || []).find((item) => item.id === productId);
+      if (!p) return;
+
+      openModal(`
+        <div class="relative bg-white">
+          <button type="button" onclick="closeModal()" aria-label="ปิด" class="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-nori-ink shadow-md flex items-center justify-center text-sm font-bold">
+            ✕
+          </button>
+
+          <!-- Consistent 1:1 Square Product Image -->
+          <div class="w-full aspect-square overflow-hidden ${p.demoTheme || 'demo-pattern-rose'}">
+            ${p.imageUrl
+              ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover block" onerror="this.src='https://placehold.co/600x600/FFEBF4/D96694?text=Demo'" />`
+              : `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                   <span class="px-3 py-1 rounded-full bg-white/90 text-xs font-semibold text-nori-lavenderDeep mb-2">ภาพตัวอย่างสินค้า (Demo)</span>
+                   <p class="text-sm font-bold text-nori-ink">${escapeHtml(p.demoLabel || p.name)}</p>
+                   <p class="text-[11px] text-nori-muted mt-1">สามารถเพิ่มรูปจริงได้จากแท็บ "หลังบ้าน &gt; สินค้า"</p>
+                 </div>`
+            }
+          </div>
+
+          <!-- Product Info -->
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <span class="inline-block text-[11px] font-semibold text-nori-lavenderDeep mb-0.5">${escapeHtml(p.category || 'สินค้า')}</span>
+                <h3 class="text-base sm:text-lg font-bold text-nori-ink leading-snug">${escapeHtml(p.name)}</h3>
+              </div>
+              <span class="shrink-0 text-lg sm:text-xl font-bold text-nori-roseDeep">฿${formatPrice(p.price)}</span>
+            </div>
+
+            <p class="text-xs sm:text-sm text-nori-muted leading-relaxed whitespace-pre-line">
+              ${escapeHtml(p.fullDesc || p.shortDesc || '')}
+            </p>
+
+            <!-- Action Row: Left = ดูตัวอย่าง, Right = Cart Icon -->
+            <div class="flex items-center gap-2.5 pt-1">
+              <button type="button" onclick="openProductSamplePreview('${escapeHtml(p.id)}')" class="flex-1 py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#EF8BB5] to-[#B792F6] hover:opacity-95 shadow-glow flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                <span>👁</span>
+                <span>ดูตัวอย่าง</span>
+              </button>
+              <button type="button" onclick="addToCart('${escapeHtml(p.id)}'); closeModal();" aria-label="หยิบใส่ตะกร้า" class="shrink-0 w-11 h-11 rounded-full bg-[#FFF0F7] hover:bg-[#FDE1EF] text-nori-roseDeep border border-[#F5CBE0] flex items-center justify-center active:scale-95 transition-all">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="20" r="1.5"></circle>
+                  <circle cx="18" cy="20" r="1.5"></circle>
+                  <path d="M2 3h3l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 7H6"></path>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `);
+    }
+
+    function openProductSamplePreview(productId) {
+      const p = (state.products || []).find((item) => item.id === productId);
+      if (!p) return;
+
+      if (p.previewUrl && p.previewUrl.trim()) {
+        window.open(p.previewUrl.trim(), '_blank', 'noopener');
+        return;
+      }
+
+      openModal(`
+        <div class="relative bg-white p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-nori-ink truncate">ตัวอย่าง: ${escapeHtml(p.name)}</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF4FA] text-nori-ink flex items-center justify-center text-sm">✕</button>
+          </div>
+          <div class="w-full aspect-square rounded-2xl overflow-hidden ${p.demoTheme || 'demo-pattern-rose'}">
+            ${p.imageUrl
+              ? `<img src="${escapeHtml(p.imageUrl)}" alt="${escapeHtml(p.name)}" class="w-full h-full object-cover block" />`
+              : `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center">
+                   <span class="px-3 py-1 rounded-full bg-white/90 text-xs font-semibold text-nori-lavenderDeep mb-2">ภาพตัวอย่าง (Demo)</span>
+                   <p class="text-sm font-bold text-nori-ink">${escapeHtml(p.name)}</p>
+                 </div>`
+            }
+          </div>
+          <button type="button" onclick="openProductModal('${escapeHtml(p.id)}')" class="w-full py-2.5 rounded-full text-xs font-semibold bg-[#FAF2FA] text-nori-ink">
+            ← กลับหน้ารายละเอียดสินค้า
+          </button>
+        </div>
+      `);
+    }
+
+    // ============================================================
+    // SECTION 8: CART, LOCKED-AMOUNT BANK QR & CHECKOUT
+    // ============================================================
+    function updateMascotBadge() {
+      const badge = document.getElementById('mascotCartBadge');
+      if (!badge) return;
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      badge.textContent = totalQty;
+      badge.classList.toggle('hidden', totalQty === 0);
+    }
+
+    function addToCart(productId) {
+      const p = (state.products || []).find((item) => item.id === productId);
+      if (!p) return;
+      const existing = cart.find((item) => item.productId === p.id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          productId: p.id,
+          name: p.name,
+          price: Number(p.price || 0),
+          imageUrl: p.imageUrl || '',
+          qty: 1
+        });
+      }
+      updateMascotBadge();
+      if (currentTab === 'cart') renderCart();
+      showToast(`เพิ่ม "${p.name}" ลงตะกร้าแล้วค่ะ 🎀`, 'success');
+    }
+
+    function changeCartQty(productId, delta) {
+      const idx = cart.findIndex((item) => item.productId === productId);
+      if (idx === -1) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateMascotBadge();
+      renderCart();
+    }
+
+    // EMVCo CRC16-CCITT (0x1021) for Thai Bank Locked-Amount QR
+    function crc16CCITT(str) {
+      let crc = 0xFFFF;
+      for (let i = 0; i < str.length; i++) {
+        crc ^= str.charCodeAt(i) << 8;
+        for (let j = 0; j < 8; j++) {
+          if ((crc & 0x8000) !== 0) {
+            crc = ((crc << 1) ^ 0x1021) & 0xFFFF;
+          } else {
+            crc = (crc << 1) & 0xFFFF;
+          }
+        }
+      }
+      return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function emvTag(id, value) {
+      return id + String(value.length).padStart(2, '0') + value;
+    }
+
+    function parseEmvTlv(payload) {
+      const tags = [];
+      let i = 0;
+      while (i + 4 <= payload.length) {
+        const id = payload.slice(i, i + 2);
+        const len = parseInt(payload.slice(i + 2, i + 4), 10);
+        if (Number.isNaN(len) || len < 0 || i + 4 + len > payload.length) return null;
+        const val = payload.slice(i + 4, i + 4 + len);
+        tags.push({ id, val });
+        i += 4 + len;
+      }
+      return i === payload.length ? tags : null;
+    }
+
+    // Patch Thai Bank EMVCo QR Payload with Exact Locked Baht Amount (Tag 54) + CRC16
+    function patchEmvQrWithAmount(basePayload, amount) {
+      const raw = String(basePayload || '').trim();
+      if (!raw || !raw.startsWith('000201')) return '';
+      const parsed = parseEmvTlv(raw);
+      if (!parsed || !parsed.length) return '';
+
+      const numericAmount = Number(amount || 0);
+      const filtered = parsed.filter((t) => t.id !== '63' && t.id !== '54' && t.id !== '01');
+      const rebuilt = [];
+      let inserted01 = false;
+      let inserted54 = false;
+
+      filtered.forEach((t) => {
+        if (t.id === '00') {
+          rebuilt.push(t);
+          rebuilt.push({ id: '01', val: numericAmount > 0 ? '12' : '11' });
+          inserted01 = true;
+        } else {
+          if (!inserted54 && numericAmount > 0 && Number(t.id) > 54) {
+            rebuilt.push({ id: '54', val: numericAmount.toFixed(2) });
+            inserted54 = true;
+          }
+          rebuilt.push(t);
+        }
+      });
+
+      if (!inserted01) rebuilt.splice(1, 0, { id: '01', val: numericAmount > 0 ? '12' : '11' });
+      if (!inserted54 && numericAmount > 0) rebuilt.push({ id: '54', val: numericAmount.toFixed(2) });
+
+      const body = rebuilt.map((t) => emvTag(t.id, t.val)).join('') + '6304';
+      return body + crc16CCITT(body);
+    }
+
+    // Fallback QR Data from Bank Account Number when Shop Bank QR hasn't been uploaded yet
+    function buildBankAccountQrPayload(bankName, accountNumber, accountName, amount) {
+      const digits = String(accountNumber || '').replace(/\D/g, '');
+      const cleanAmt = Number(amount || 0).toFixed(2);
+      if (!digits) return '';
+      return `BANK:${bankName || 'ThaiBank'}|ACC:${digits}|NAME:${accountName || 'Norivelle'}|AMT:${cleanAmt}THB`;
+    }
+
+    function drawLockedBankQR(canvasId, amount) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas || typeof qrcode === 'undefined') return;
+      const st = state.store;
+      let payload = '';
+
+      if (st.bankQrPayload && st.bankQrPayload.trim().startsWith('000201')) {
+        payload = patchEmvQrWithAmount(st.bankQrPayload, amount);
+      } else if (st.bankQrPayload && st.bankQrPayload.trim()) {
+        payload = `${st.bankQrPayload.trim()} | AMT:${Number(amount || 0).toFixed(2)}`;
+      } else {
+        payload = buildBankAccountQrPayload(st.bankName, st.bankAccountNumber, st.bankAccountName, amount);
+      }
+
+      const ctx = canvas.getContext('2d');
+      const size = 220;
+      canvas.width = size;
+      canvas.height = size;
+
+      if (!payload) {
+        ctx.fillStyle = '#FFF7FB';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#8E7B96';
+        ctx.font = '12px Prompt, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('กรุณาตั้งค่าบัญชี/QR ในหลังบ้าน', size / 2, size / 2);
+        return;
+      }
+
+      try {
+        const qr = qrcode(0, 'M');
+        qr.addData(payload);
+        qr.make();
+        const count = qr.getModuleCount();
+        const pad = 16;
+        const cell = (size - pad * 2) / count;
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = '#362642';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (qr.isDark(r, c)) {
+              ctx.fillRect(Math.floor(pad + c * cell), Math.floor(pad + r * cell), Math.ceil(cell), Math.ceil(cell));
+            }
+          }
+        }
+      } catch (err) {
+        console.error('QR generation failed:', err);
+      }
+    }
+
+    function downloadPaymentQR(amount) {
+      const canvas = document.getElementById('paymentQrCanvas');
+      if (canvas) {
+        try {
+          const link = document.createElement('a');
+          link.download = `Norivelle-QR-${Math.round(amount)}THB.png`;
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('บันทึกรูป QR Code ล็อคยอดเรียบร้อยแล้วค่ะ 🎀', 'success');
+          return;
+        } catch (_) {}
+      }
+      showToast('สามารถแคปหน้าจอ QR Code เพื่อสแกนชำระเงินได้ทันทีค่ะ', 'info');
+    }
+
+    function handleSlipFileUpload(event) {
+      const file = event.target && event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('กรุณาเลือกไฟล์รูปสลิปโอนเงินเท่านั้นค่ะ', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          let finalData = e.target.result;
+          try {
+            const maxDim = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const c = document.createElement('canvas');
+            c.width = w;
+            c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            finalData = c.toDataURL('image/jpeg', 0.8);
+          } catch (_) {}
+          pendingSlipDataUrl = finalData;
+          pendingSlipIsDemo = false;
+          updateSlipPreviewUI();
+          showToast('แนบสลิปโอนเงินเรียบร้อยแล้วค่ะ 🧾✨', 'success');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function useDemoSlip() {
+      pendingSlipDataUrl = '';
+      pendingSlipIsDemo = true;
+      updateSlipPreviewUI();
+      showToast('เลือกใช้สลิปตัวอย่าง (Demo) เรียบร้อยแล้วค่ะ 🧾', 'info');
+    }
+
+    function clearPendingSlip() {
+      pendingSlipDataUrl = '';
+      pendingSlipIsDemo = false;
+      updateSlipPreviewUI();
+    }
+
+    function updateSlipPreviewUI() {
+      const box = document.getElementById('slipPreviewBox');
+      if (!box) return;
+      if (pendingSlipDataUrl) {
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#FFF6FA] border border-[#F3D8EA]">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img src="${pendingSlipDataUrl}" alt="Slip Preview" class="w-12 h-12 rounded-xl object-cover border border-white shadow-xs shrink-0" />
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-[#2B9A6E]">✓ แนบสลิปเรียบร้อยแล้ว</p>
+                <p class="text-[10px] text-nori-muted truncate">พร้อมส่งคำสั่งซื้อค่ะ</p>
+              </div>
+            </div>
+            <button type="button" onclick="clearPendingSlip()" class="px-2.5 py-1 rounded-full text-[11px] bg-white text-nori-roseDeep border border-[#F3D4E4]">ลบ</button>
+          </div>
+        `;
+      } else if (pendingSlipIsDemo) {
+        box.innerHTML = `
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-[#F6F1FF] border border-[#E6D6FB]">
+            <div class="flex items-center gap-2">
+              <span class="w-9 h-9 rounded-xl bg-white flex items-center justify-center text-base shadow-xs">🧾</span>
+              <div>
+                <p class="text-xs font-semibold text-nori-lavenderDeep">✓ ใช้สลิปตัวอย่าง (Demo)</p>
+                <p class="text-[10px] text-nori-muted">สำหรับทดสอบดูสลิปในหน้าออเดอร์หลังบ้าน</p>
+              </div>
+            </div>
+            <button type="button" onclick="clearPendingSlip()" class="px-2.5 py-1 rounded-full text-[11px] bg-white text-nori-roseDeep border border-[#F3D4E4]">ลบ</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = '';
+      }
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartContentContainer');
+      if (!container) return;
+
+      if (!cart.length) {
+        container.innerHTML = `
+          <div class="rounded-[24px] bg-white border border-[#F3DFEE] shadow-card p-8 text-center space-y-3">
+            <div class="mx-auto w-16 h-16 rounded-full bg-[#FFF2F8] flex items-center justify-center text-3xl">🛍️</div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-nori-ink">ตะกร้าของคุณหนูยังว่างอยู่ค่ะ</h3>
+              <p class="text-xs text-nori-muted mt-0.5">ลองเลือกชมสินค้าสุดน่ารักในหน้า "กลุ่ม" ก่อนนะคะ</p>
+            </div>
+            <button type="button" onclick="switchTab('categories')" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#EF8BB5] to-[#B792F6] shadow-glow">
+              ไปเลือกสินค้าเลย ✦
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const totalPrice = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const estPoints = Math.max(1, Math.floor(totalPrice / 20));
+      const bankName = state.store.bankName || 'บัญชีธนาคารร้าน';
+      const bankAccNum = state.store.bankAccountNumber || '123-4-56789-0';
+      const accName = state.store.bankAccountName || `${state.store.name} (Demo)`;
+      const hasEmvQr = Boolean(state.store.bankQrPayload && state.store.bankQrPayload.trim().startsWith('000201'));
+      const showUploadedImgFallback = Boolean(!hasEmvQr && state.store.bankQrImage);
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <!-- Cart Items -->
+          <div class="rounded-[24px] bg-white border border-[#F3DFEE] shadow-card p-4 space-y-3">
+            ${cart.map((item) => `
+              <div class="flex items-center justify-between gap-3 pb-3 border-b border-[#F8ECF4] last:border-none last:pb-0">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="w-12 h-12 rounded-2xl overflow-hidden bg-[#FFF2F8] border border-[#F4DFED] shrink-0 flex items-center justify-center">
+                    ${item.imageUrl
+                      ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.name)}" class="w-full h-full object-cover" />`
+                      : `<span class="text-[10px] font-semibold text-nori-lavenderDeep">Demo</span>`}
+                  </div>
+                  <div class="min-w-0">
+                    <h4 class="text-xs sm:text-sm font-bold text-nori-ink truncate">${escapeHtml(item.name)}</h4>
+                    <p class="text-xs font-semibold text-nori-roseDeep">฿${formatPrice(item.price)}</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button type="button" onclick="changeCartQty('${escapeHtml(item.productId)}', -1)" class="w-7 h-7 rounded-full bg-[#FAF2FA] hover:bg-[#F3E2F4] text-nori-ink font-bold text-sm flex items-center justify-center">−</button>
+                  <span class="w-5 text-center text-xs sm:text-sm font-bold text-nori-ink">${item.qty}</span>
+                  <button type="button" onclick="changeCartQty('${escapeHtml(item.productId)}', 1)" class="w-7 h-7 rounded-full bg-[#FFF0F7] hover:bg-[#FCE0EE] text-nori-roseDeep font-bold text-sm flex items-center justify-center">+</button>
+                </div>
+              </div>
+            `).join('')}
+
+            <!-- Summary Totals -->
+            <div class="pt-2 space-y-1.5 text-xs">
+              <div class="flex justify-between text-nori-muted">
+                <span>จำนวนทั้งหมด</span>
+                <span class="font-medium text-nori-ink">${totalQty} รายการ</span>
+              </div>
+              <div class="flex justify-between text-nori-muted">
+                <span>แต้มสะสมที่จะได้รับ (Demo)</span>
+                <span class="font-semibold text-nori-lavenderDeep">+${estPoints} แต้ม ✨</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-[#F7EAF3]">
+                <span class="text-sm font-bold text-nori-ink">ยอดรวมสุทธิ</span>
+                <span class="text-lg sm:text-xl font-bold text-nori-roseDeep">฿${formatPrice(totalPrice)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Locked-Amount Bank Account & Shop QR Code Card -->
+          <div class="rounded-[24px] bg-gradient-to-br from-[#FFFDFE] via-[#FFF6FA] to-[#F7F1FF] border border-[#F2DDEC] shadow-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-nori-roseDeep">💳 สแกน QR / โอนผ่านบัญชีธนาคาร (ล็อคยอด)</p>
+                <p class="text-[11px] text-nori-muted truncate mt-0.5">${escapeHtml(bankName)} • ${escapeHtml(accName)}</p>
+              </div>
+              <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-white text-nori-lavenderDeep border border-[#E8D9F6]">
+                ${hasEmvQr ? 'QR ล็อคยอด ✓' : 'บัญชีธนาคาร'}
+              </span>
+            </div>
+
+            <!-- Bank Account Number Box with Copy -->
+            <div class="rounded-2xl bg-white/90 border border-[#F3DFEE] px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-[10px] text-nori-muted">เลขบัญชีธนาคาร</p>
+                <p class="text-xs sm:text-sm font-bold text-nori-ink tracking-wide truncate">${escapeHtml(bankAccNum)}</p>
+              </div>
+              <button type="button" onclick="copyTextToClipboard('${escapeHtml(bankAccNum.replace(/-/g, ''))}', 'คัดลอกเลขบัญชี ${escapeHtml(bankAccNum)} แล้วค่ะ 💳')" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#FFF0F7] hover:bg-[#FCE0EE] text-nori-roseDeep border border-[#F5CEE2]">
+                คัดลอกเลขบัญชี
+              </button>
+            </div>
+
+            <!-- QR Display -->
+            <div class="flex flex-col items-center justify-center gap-2.5 py-1.5">
+              <div class="p-3 rounded-[22px] bg-white border-2 border-[#F4D9EA] shadow-sm">
+                ${showUploadedImgFallback
+                  ? `<img src="${escapeHtml(state.store.bankQrImage)}" alt="Shop Bank QR" class="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] object-contain rounded-lg" />`
+                  : `<canvas id="paymentQrCanvas" class="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] block rounded-lg"></canvas>`}
+              </div>
+              <div class="text-center space-y-1">
+                <p class="text-xs font-bold text-nori-ink">ยอดชำระที่ล็อคไว้: <span class="text-nori-roseDeep">฿${formatPrice(totalPrice)}.00</span></p>
+                ${!showUploadedImgFallback ? `
+                  <button type="button" onclick="downloadPaymentQR(${totalPrice})" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold bg-white hover:bg-[#FFF0F7] text-nori-lavenderDeep border border-[#E9D8F7] shadow-xs">
+                    <span>⬇</span>
+                    <span>บันทึกรูป QR</span>
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- Checkout Form -->
+          <form onsubmit="handleCheckoutSubmit(event)" class="rounded-[24px] bg-white border border-[#F3DFEE] shadow-card p-4 sm:p-5 space-y-3.5">
+            <div>
+              <label class="block text-xs font-semibold text-nori-ink mb-1">ชื่อที่ใช้สั่งซื้อ *</label>
+              <input id="checkoutName" type="text" required placeholder="เช่น คุณมิ้นท์" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm focus:outline-none focus:border-nori-lavender" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-nori-ink mb-1">LINE ID ของลูกค้า *</label>
+              <input id="checkoutLineId" type="text" required placeholder="เช่น mint.pastel หรือ @mint.pastel" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm focus:outline-none focus:border-nori-lavender" />
+            </div>
+
+            <!-- Slip Upload -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="text-xs font-semibold text-nori-ink">แนบสลิปการโอนเงิน</label>
+                <button type="button" onclick="useDemoSlip()" class="text-[11px] font-semibold text-nori-lavenderDeep hover:underline">+ ใช้สลิปตัวอย่าง (Demo)</button>
+              </div>
+              <label class="flex flex-col items-center justify-center gap-1 p-4 rounded-2xl border-2 border-dashed border-[#EED6E8] bg-[#FFFBFD] hover:bg-[#FFF5FA] cursor-pointer transition-colors text-center">
+                <input type="file" accept="image/*" onchange="handleSlipFileUpload(event)" class="hidden" />
+                <span class="text-xs font-semibold text-nori-roseDeep">📎 แตะเพื่อเลือกรูปสลิปโอนเงิน</span>
+                <span class="text-[10px] text-nori-muted">รองรับไฟล์ภาพ JPG / PNG</span>
+              </label>
+              <div id="slipPreviewBox"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-nori-ink mb-1">หมายเหตุเพิ่มเติม (ถ้ามี)</label>
+              <textarea id="checkoutNote" rows="2" placeholder="เช่น อีเมลสำหรับดึงเข้ากลุ่ม หรือรายละเอียดเพิ่มเติม..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm focus:outline-none focus:border-nori-lavender"></textarea>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-full text-sm font-bold text-white bg-gradient-to-r from-[#EF86B3] to-[#B590F6] hover:opacity-95 shadow-glow active:scale-[0.99] transition-all">
+              ยืนยันคำสั่งซื้อ ฿${formatPrice(totalPrice)} ✦
+            </button>
+          </form>
+        </div>
+      `;
+
+      if (!showUploadedImgFallback) {
+        drawLockedBankQR('paymentQrCanvas', totalPrice);
+      }
+      updateSlipPreviewUI();
+    }
+
+    function handleCheckoutSubmit(event) {
+      event.preventDefault();
+      if (!cart.length) return;
+
+      const customerName = document.getElementById('checkoutName').value.trim();
+      const lineId = document.getElementById('checkoutLineId').value.trim();
+      const note = document.getElementById('checkoutNote').value.trim();
+      if (!customerName || !lineId) {
+        showToast('กรุณากรอกชื่อและ LINE ID ให้ครบถ้วนค่ะ 🌷', 'error');
+        return;
+      }
+
+      const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const earnedPoints = Math.max(1, Math.floor(total / 20));
+      const orderId = `NV-${String(Date.now()).slice(-6)}`;
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+      const timeStr = now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+      const newOrder = {
+        id: orderId,
+        customerName,
+        lineId,
+        items: cart.map((i) => ({ name: i.name, qty: i.qty, price: i.price })),
+        total,
+        note,
+        status: 'รอตรวจสอบ',
+        slipDataUrl: pendingSlipDataUrl || '',
+        isDemoSlip: !pendingSlipDataUrl && pendingSlipIsDemo,
+        createdAt: `${dateStr} • ${timeStr} น.`
+      };
+
+      state.orders.unshift(newOrder);
+
+      // Update or Create Customer Points Automatically (Demo)
+      const existingCust = state.customers.find((c) => c.name.toLowerCase() === customerName.toLowerCase());
+      if (existingCust) {
+        existingCust.points = Number(existingCust.points || 0) + earnedPoints;
+        existingCust.lastNote = `ออเดอร์ ${orderId} (+${earnedPoints} แต้ม)`;
+        if (existingCust.points >= 100) existingCust.tier = 'Royal Pastel VIP ✨';
+        else if (existingCust.points >= 50) existingCust.tier = 'Princess Member 👑';
+      } else {
+        state.customers.unshift({
+          id: `c-${Date.now()}`,
+          name: customerName,
+          points: earnedPoints,
+          tier: earnedPoints >= 50 ? 'Princess Member 👑' : 'Cute Member ✿',
+          lastNote: `ออเดอร์แรก ${orderId} (+${earnedPoints} แต้ม)`
+        });
+      }
+
+      saveState();
+      cart = [];
+      pendingSlipDataUrl = '';
+      pendingSlipIsDemo = false;
+      updateMascotBadge();
+      renderCart();
+
+      openModal(`
+        <div class="p-6 text-center space-y-4">
+          <div class="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-[#FFE8F3] to-[#F2E9FF] flex items-center justify-center text-3xl shadow-xs">🎀</div>
+          <div class="space-y-1">
+            <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8FBF2] text-[#2B9A6E]">ส่งคำสั่งซื้อสำเร็จ (Demo)</span>
+            <h3 class="text-lg font-bold text-nori-ink">ขอบคุณค่ะ ${escapeHtml(customerName)}</h3>
+            <p class="text-xs text-nori-muted">รหัสออเดอร์ #${escapeHtml(orderId)} • ยอดรวม ฿${formatPrice(total)}</p>
+          </div>
+          <div class="rounded-2xl bg-[#FCF8FB] border border-[#F2DFEC] p-3.5 text-xs text-nori-ink space-y-1">
+            <p>ได้รับแต้มสะสม <strong class="text-nori-lavenderDeep">+${earnedPoints} แต้ม ✨</strong> แล้วค่ะ</p>
+            <p class="text-nori-muted">แอดมินสามารถดูสลิปและทัก LINE กลับได้ในหน้า "หลังบ้าน &gt; ออเดอร์"</p>
+          </div>
+          <button type="button" onclick="closeModal(); switchTab('home');" class="w-full py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#EF8BB5] to-[#B792F6] shadow-glow">
+            กลับหน้าแรก ✦
+          </button>
+        </div>
+      `);
+    }
+
+    // ============================================================
+    // SECTION 9: CONTACT PAGE (CLEAN MINIMAL VERTICAL LIST)
+    // ============================================================
+    function buildDirectChannelUrl(type, urlVal, handleVal) {
+      const cleanUrl = String(urlVal || '').trim();
+      if (cleanUrl && /^https?:\/\//i.test(cleanUrl)) return cleanUrl;
+      const h = String(handleVal || '').trim().replace(/^@/, '');
+      if (!h) return '#';
+      if (type === 'line') return handleVal.trim().startsWith('@') ? `https://line.me/R/ti/p/@${encodeURIComponent(h)}` : `https://line.me/ti/p/~${encodeURIComponent(h)}`;
+      if (type === 'ig') return `https://instagram.com/${encodeURIComponent(h)}`;
+      if (type === 'fb') return `https://facebook.com/${encodeURIComponent(h.replace(/\s+/g, ''))}`;
+      if (type === 'tiktok') return `https://tiktok.com/@${encodeURIComponent(h)}`;
+      return '#';
+    }
+
+    function buildCustomerLineDirectUrl(lineIdRaw) {
+      const raw = String(lineIdRaw || '').trim();
+      if (!raw) return '#';
+      if (/^https?:\/\//i.test(raw)) return raw;
+      if (raw.startsWith('@')) return `https://line.me/R/ti/p/${encodeURIComponent(raw)}`;
+      return `https://line.me/ti/p/~${encodeURIComponent(raw)}`;
+    }
+
+    function renderContactPage() {
+      const container = document.getElementById('contactPageContainer');
+      if (!container) return;
+      const st = state.store;
+      const c = st.contact || {};
+      const isOpen = st.status !== 'CLOSED';
+
+      const channels = [
+        {
+          name: 'LINE Official',
+          handle: c.lineHandle || '@norivelle.official',
+          desc: 'ส่งสลิป สอบถาม และรับไฟล์งาน',
+          url: buildDirectChannelUrl('line', c.lineUrl, c.lineHandle),
+          badgeBg: 'bg-[#E9FBF0] text-[#17B85B]',
+          btnClass: 'bg-[#1CC764] hover:bg-[#17B258] text-white',
+          icon: 'LINE'
+        },
+        {
+          name: 'Instagram',
+          handle: c.igHandle || '@norivelle.shop',
+          desc: 'ชมตัวอย่างผลงาน รีวิว และอัปเดตเซ็ตใหม่',
+          url: buildDirectChannelUrl('ig', c.igUrl, c.igHandle),
+          badgeBg: 'bg-gradient-to-tr from-[#FFE7F2] to-[#EFE4FF] text-[#C85FA0]',
+          btnClass: 'bg-gradient-to-r from-[#EA84B1] to-[#B792F6] hover:opacity-95 text-white',
+          icon: 'IG'
+        },
+        {
+          name: 'Facebook Page',
+          handle: c.fbHandle || 'Norivelle Official',
+          desc: 'ประกาศโปรโมชันและกิจกรรมแจกของแต่งฟรี',
+          url: buildDirectChannelUrl('fb', c.fbUrl, c.fbHandle),
+          badgeBg: 'bg-[#ECF3FF] text-[#4582EC]',
+          btnClass: 'bg-[#548FF2] hover:bg-[#417CE3] text-white',
+          icon: 'FB'
+        },
+        {
+          name: 'TikTok',
+          handle: c.tiktokHandle || '@norivelle.studio',
+          desc: 'คลิปพรีวิวงานน่ารักๆ และเบื้องหลังการออกแบบ',
+          url: buildDirectChannelUrl('tiktok', c.tiktokUrl, c.tiktokHandle),
+          badgeBg: 'bg-[#F3EEF6] text-[#42334D]',
+          btnClass: 'bg-[#463651] hover:bg-[#34263D] text-white',
+          icon: 'TT'
+        }
+      ];
+
+      container.innerHTML = `
+        <!-- Minimal Header Card -->
+        <div class="rounded-[26px] bg-gradient-to-br from-[#FFFDFE] via-[#FFF6FA] to-[#F7F1FF] border border-[#F3DFEE] shadow-card p-6 text-center space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[11px] font-semibold text-nori-roseDeep border border-[#F3D8EA]">
+            💌 Contact ${escapeHtml(st.name || 'Norivelle')}
+          </span>
+          <h2 class="text-lg sm:text-xl font-bold text-nori-ink">ช่องทางการติดต่อร้าน</h2>
+          <p class="text-xs text-nori-muted">แตะปุ่มด้านขวาเพื่อเชื่อมต่อไปยังช่องทางที่ต้องการได้ทันทีค่ะ</p>
+        </div>
+
+        <!-- Clean Vertical Contact List -->
+        <div class="rounded-[26px] bg-white border border-[#F3DFEE] shadow-card divide-y divide-[#F7EAF3] overflow-hidden">
+          ${channels.map((ch) => `
+            <div class="p-4 flex items-center justify-between gap-3 hover:bg-[#FFFBFD] transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl ${ch.badgeBg} flex items-center justify-center text-xs font-bold shrink-0 shadow-xs">
+                  ${ch.icon}
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-nori-ink truncate">${escapeHtml(ch.name)}</p>
+                  <p class="text-[11px] font-medium text-nori-lavenderDeep truncate">${escapeHtml(ch.handle)}</p>
+                  <p class="text-[10px] text-nori-muted truncate mt-0.5">${escapeHtml(ch.desc)}</p>
+                </div>
+              </div>
+              <a href="${escapeHtml(ch.url)}" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-semibold ${ch.btnClass} shadow-xs transition-all active:scale-95">
+                เปิดช่องทาง ↗
+              </a>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Opening Hours Card -->
+        <div class="rounded-[22px] bg-white border border-[#F3DFEE] shadow-card px-4 py-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <span class="w-9 h-9 rounded-full bg-[#FFF6EA] flex items-center justify-center text-base shrink-0">🕒</span>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-nori-ink">เวลาทำการแอดมิน</p>
+              <p class="text-[11px] text-nori-muted truncate">${escapeHtml(st.openHours || 'เปิดบริการทุกวัน 09:00 - 23:00 น.')}</p>
+            </div>
+          </div>
+          <span class="shrink-0 px-3 py-1 rounded-full text-[10px] font-semibold ${isOpen ? 'bg-[#E8FBF2] text-[#2B9A6E]' : 'bg-[#FFEBF1] text-[#D1547F]'}">
+            • ${isOpen ? 'กำลังเปิดให้บริการ' : 'ปิดให้บริการชั่วคราว'}
+          </span>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // SECTION 10: ADMIN BACKOFFICE (5 SINGLE-ROW SUB-TABS)
+    // ============================================================
+    function switchAdminSubTab(subTab) {
+      currentAdminSubTab = subTab;
+      renderAdmin();
+    }
+
+    function renderAdmin() {
+      const panel = document.getElementById('adminPanelContainer');
+      if (!panel) return;
+
+      ['store', 'media', 'products', 'points', 'orders'].forEach((t) => {
+        const btn = document.getElementById(`adminTab-${t}`);
+        if (!btn) return;
+        const active = t === currentAdminSubTab;
+        btn.className = active
+          ? 'py-2 px-1 rounded-full text-[11px] sm:text-xs font-semibold text-center truncate text-white bg-gradient-to-r from-[#EF8BB5] to-[#B792F6] shadow-xs transition-all'
+          : 'py-2 px-1 rounded-full text-[11px] sm:text-xs font-medium text-center truncate text-nori-muted hover:text-nori-ink transition-all';
+      });
+
+      // ---- SUB-TAB 1: STORE SETTINGS ----
+      if (currentAdminSubTab === 'store') {
+        const st = state.store;
+        const c = st.contact || {};
+        panel.innerHTML = `
+          <form onsubmit="saveStoreSettings(event)" class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#F6E9F2] pb-3 gap-2">
+              <div>
+                <h3 class="text-base font-bold text-nori-ink">ตั้งค่าข้อมูลร้านค้า &amp; ช่องทางติดต่อ</h3>
+                <p class="text-xs text-nori-muted">แก้ไขชื่อร้าน สถานะ OPEN/CLOSED บัญชีธนาคาร/QR ล็อคยอด และลิงก์ติดต่อได้ทันที</p>
+              </div>
+              <button type="button" onclick="confirmResetDemo()" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-medium bg-[#FFF0F5] text-nori-roseDeep hover:bg-[#FDE0EC]">
+                รีเซ็ต Demo
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">ชื่อร้าน *</label>
+                <input id="admStoreName" type="text" required value="${escapeHtml(st.name)}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">สถานะร้าน (OPEN / CLOSED)</label>
+                <select id="admStoreStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm">
+                  <option value="OPEN" ${st.status !== 'CLOSED' ? 'selected' : ''}>OPEN (เปิดให้บริการ)</option>
+                  <option value="CLOSED" ${st.status === 'CLOSED' ? 'selected' : ''}>CLOSED (ปิดชั่วคราว)</option>
+                </select>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-nori-ink mb-1">คำโปรยใต้ชื่อร้าน</label>
+                <input id="admStoreSubtitle" type="text" value="${escapeHtml(st.subtitle)}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-nori-ink mb-1">ข้อความวิ่งแถบประกาศด้านบนสุด</label>
+                <input id="admAnnouncement" type="text" value="${escapeHtml(st.announcement)}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-nori-ink mb-1">รูปโลโก้ร้าน (ใส่ URL หรือเลือกจากคลัง)</label>
+                <div class="flex items-center gap-2">
+                  <input id="admLogoUrl" type="text" value="${escapeHtml(st.logoUrl)}" placeholder="https://..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                  <label class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FFF2F8] hover:bg-[#FDE3EF] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer transition-colors">
+                    <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'admLogoUrl')" class="hidden" />
+                    <span>📷 คลังรูป</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="sm:col-span-2 pt-2 border-t border-[#F6E9F2]">
+                <p class="text-xs font-bold text-nori-roseDeep mb-1">💳 ตั้งค่าบัญชีธนาคาร &amp; QR Code รับเงิน (ล็อคยอดอัตโนมัติ)</p>
+                <p class="text-[11px] text-nori-muted">ใส่เลขบัญชีธนาคาร และสามารถอัปโหลดรูป QR รับเงินจากแอปธนาคารของร้านเพื่อให้ระบบดึงโค้ดมาล็อคยอดอัตโนมัติได้เลยค่ะ</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">ธนาคาร</label>
+                <input id="admBankName" type="text" value="${escapeHtml(st.bankName || '')}" placeholder="เช่น กสิกรไทย (KBank)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">เลขบัญชีธนาคาร</label>
+                <input id="admBankAccountNumber" type="text" value="${escapeHtml(st.bankAccountNumber || '')}" placeholder="เช่น 123-4-56789-0" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-nori-ink mb-1">ชื่อบัญชีรับเงิน</label>
+                <input id="admBankAccountName" type="text" value="${escapeHtml(st.bankAccountName || '')}" placeholder="เช่น Norivelle Shop" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-nori-ink mb-1">โค้ด / รูป QR รับเงินของร้าน (สำหรับล็อคยอดอัตโนมัติ)</label>
+                <div class="flex items-center gap-2">
+                  <input id="admBankQrPayload" type="text" value="${escapeHtml(st.bankQrPayload || '')}" placeholder="วางโค้ด QR ธนาคาร (000201...) หรือกดเลือกภาพ QR จากคลัง" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                  <label class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#FFF2F8] hover:bg-[#FDE3EF] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer transition-colors">
+                    <input type="file" accept="image/*" onchange="handleBankQrUpload(event)" class="hidden" />
+                    <span>📷 เลือก QR</span>
+                  </label>
+                </div>
+                <input id="admBankQrImage" type="hidden" value="${escapeHtml(st.bankQrImage || '')}" />
+                <p id="admBankQrDecodeStatus" class="text-[11px] ${st.bankQrPayload && st.bankQrPayload.startsWith('000201') ? 'font-medium text-[#2F9E6E]' : 'text-nori-muted'} mt-1">
+                  ${st.bankQrPayload && st.bankQrPayload.startsWith('000201')
+                    ? '✓ มีโค้ด QR ธนาคารพร้อมล็อคยอดอัตโนมัติแล้ว'
+                    : 'เคล็ดลับ: แตะ "📷 เลือก QR" เพื่อเลือกรูป QR รับเงินจากแอปธนาคาร ระบบจะอ่านโค้ดมาสร้าง QR ล็อคยอดให้อัตโนมัติค่ะ'}
+                </p>
+              </div>
+
+              <div class="sm:col-span-2 pt-2 border-t border-[#F6E9F2]">
+                <p class="text-xs font-bold text-nori-roseDeep mb-1">💌 ช่องทางการติดต่อร้าน (ใส่ลิงก์เพื่อให้ลูกค้ากดเปิดได้ทันที)</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">LINE Official (ชื่อแสดง)</label>
+                <input id="admLineHandle" type="text" value="${escapeHtml(c.lineHandle || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ LINE</label>
+                <input id="admLineUrl" type="text" value="${escapeHtml(c.lineUrl || '')}" placeholder="https://line.me/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">Instagram (ชื่อแสดง)</label>
+                <input id="admIgHandle" type="text" value="${escapeHtml(c.igHandle || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ Instagram</label>
+                <input id="admIgUrl" type="text" value="${escapeHtml(c.igUrl || '')}" placeholder="https://instagram.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">Facebook Page (ชื่อแสดง)</label>
+                <input id="admFbHandle" type="text" value="${escapeHtml(c.fbHandle || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ Facebook</label>
+                <input id="admFbUrl" type="text" value="${escapeHtml(c.fbUrl || '')}" placeholder="https://facebook.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">TikTok (ชื่อแสดง)</label>
+                <input id="admTiktokHandle" type="text" value="${escapeHtml(c.tiktokHandle || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ TikTok</label>
+                <input id="admTiktokUrl" type="text" value="${escapeHtml(c.tiktokUrl || '')}" placeholder="https://tiktok.com/..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-nori-ink mb-1">เวลาทำการแอดมิน</label>
+                <input id="admOpenHours" type="text" value="${escapeHtml(st.openHours || '')}" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+              </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+              <button type="submit" class="px-6 py-2.5 rounded-full text-sm font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5] shadow-glow">
+                บันทึกการตั้งค่าร้าน ✦
+              </button>
+            </div>
+          </form>
+        `;
+        return;
+      }
+
+      // ---- SUB-TAB 2: BANNERS, WELCOME POPUP & HOME 1:1 CARDS ----
+      if (currentAdminSubTab === 'media') {
+        const welcomeSlides = state.welcomeSlides || [];
+        const banners = state.banners || [];
+        const homeCards = state.homeCards || [];
+
+        panel.innerHTML = `
+          <div class="space-y-5">
+            <!-- 1. Welcome Popup Images -->
+            <div class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-4">
+              <div class="flex items-center justify-between gap-2 border-b border-[#F6E9F2] pb-3">
+                <div>
+                  <h3 class="text-base font-bold text-nori-ink">รูปป๊อปอัพต้อนรับ (เลื่อนอัตโนมัติ)</h3>
+                  <p class="text-xs text-nori-muted">แสดงเฉพาะรูปภาพตอนเปิดเข้าเว็บ เพิ่ม/แก้ไข/เรียงลำดับได้</p>
+                </div>
+                <button type="button" onclick="openWelcomePopup()" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#F8F1FF] text-nori-lavenderDeep border border-[#E7D8FA]">
+                  👁 ดูตัวอย่างป๊อปอัพ
+                </button>
+              </div>
+
+              <form onsubmit="handleAddWelcomeSlide(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-nori-ink mb-1">รูปภาพป๊อปอัพ (ใส่ URL หรือเลือกจากคลัง)</label>
+                  <div class="flex items-center gap-2">
+                    <input id="newWelcomeImg" type="text" placeholder="https://... (เว้นว่างใช้ภาพ Demo)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                    <label class="shrink-0 inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl bg-[#FFF2F8] hover:bg-[#FDE3EF] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer">
+                      <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'newWelcomeImg')" class="hidden" />
+                      <span>📷 คลังรูป</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="sm:col-span-2 flex items-center gap-2">
+                  <input id="newWelcomeAlt" type="text" placeholder="ชื่ออ้างอิงรูป (เช่น โปรโมชันเดือนนี้)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                  <button type="submit" class="shrink-0 px-4 py-2.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5] shadow-xs">
+                    + เพิ่มรูปป๊อปอัพ
+                  </button>
+                </div>
+              </form>
+
+              <div class="space-y-2">
+                ${welcomeSlides.map((ws, idx) => `
+                  <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#FCF9FC] border border-[#F3E2EE]">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-11 h-11 rounded-xl overflow-hidden ${ws.demoTheme || 'demo-pattern-rose'} shrink-0 flex items-center justify-center border border-white shadow-xs">
+                        ${ws.imageUrl ? `<img src="${escapeHtml(ws.imageUrl)}" class="w-full h-full object-cover" />` : `<span class="text-[10px] font-bold text-nori-lavenderDeep">Demo</span>`}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-nori-ink truncate">รูปที่ ${idx + 1}: ${escapeHtml(ws.alt || 'ป๊อปอัพต้อนรับ')}</p>
+                        <p class="text-[10px] text-nori-muted truncate">${ws.imageUrl ? (ws.imageUrl.startsWith('data:') ? 'รูปจากคลังในเครื่อง ✓' : escapeHtml(ws.imageUrl)) : 'รูปตัวอย่าง (Demo)'}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="moveWelcomeSlide(${idx}, -1)" class="w-7 h-7 rounded-full bg-white border border-[#EEE0EC] text-xs">↑</button>
+                      <button type="button" onclick="moveWelcomeSlide(${idx}, 1)" class="w-7 h-7 rounded-full bg-white border border-[#EEE0EC] text-xs">↓</button>
+                      <button type="button" onclick="openEditWelcomeSlideModal('${escapeHtml(ws.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F4ECFF] text-nori-lavenderDeep">แก้ไข</button>
+                      <button type="button" onclick="deleteWelcomeSlide('${escapeHtml(ws.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFF0F5] text-nori-roseDeep">ลบ</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 2. Auto-Sliding Hero Banners -->
+            <div class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-4">
+              <div class="border-b border-[#F6E9F2] pb-3">
+                <h3 class="text-base font-bold text-nori-ink">แบนเนอร์หน้าแรก (เลื่อนอัตโนมัติ)</h3>
+                <p class="text-xs text-nori-muted">ใส่รูปเต็มกรอบหลายรูป เลื่อนอัตโนมัติทุก 4 วินาที</p>
+              </div>
+
+              <form onsubmit="handleAddBanner(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-nori-ink mb-1">รูปแบนเนอร์ (ใส่ URL หรือเลือกจากคลัง)</label>
+                  <div class="flex items-center gap-2">
+                    <input id="newBannerImg" type="text" placeholder="https://... (เว้นว่างใช้แบนเนอร์ Demo)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                    <label class="shrink-0 inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl bg-[#FFF2F8] hover:bg-[#FDE3EF] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer">
+                      <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'newBannerImg')" class="hidden" />
+                      <span>📷 คลังรูป</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="sm:col-span-2 flex items-center gap-2">
+                  <input id="newBannerAlt" type="text" placeholder="ชื่อคำอธิบายสไลด์ (เช่น แบนเนอร์โปรเดือนนี้)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                  <button type="submit" class="shrink-0 px-4 py-2.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5] shadow-xs">
+                    + เพิ่มแบนเนอร์
+                  </button>
+                </div>
+              </form>
+
+              <div class="space-y-2">
+                ${banners.map((bn, idx) => `
+                  <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#FCF9FC] border border-[#F3E2EE]">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-16 h-10 rounded-xl overflow-hidden ${bn.demoTheme || 'demo-pattern-peach'} shrink-0 flex items-center justify-center border border-white shadow-xs">
+                        ${bn.imageUrl ? `<img src="${escapeHtml(bn.imageUrl)}" class="w-full h-full object-cover" />` : `<span class="text-[10px] font-bold text-nori-lavenderDeep">Demo</span>`}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-nori-ink truncate">สไลด์ ${idx + 1}: ${escapeHtml(bn.alt || bn.demoLabel || 'แบนเนอร์')}</p>
+                        <p class="text-[10px] text-nori-muted truncate">${bn.imageUrl ? (bn.imageUrl.startsWith('data:') ? 'รูปจากคลังในเครื่อง ✓' : escapeHtml(bn.imageUrl)) : 'แบนเนอร์ตัวอย่าง (Demo)'}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="moveBanner(${idx}, -1)" class="w-7 h-7 rounded-full bg-white border border-[#EEE0EC] text-xs">↑</button>
+                      <button type="button" onclick="moveBanner(${idx}, 1)" class="w-7 h-7 rounded-full bg-white border border-[#EEE0EC] text-xs">↓</button>
+                      <button type="button" onclick="openEditBannerModal('${escapeHtml(bn.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F4ECFF] text-nori-lavenderDeep">แก้ไข</button>
+                      <button type="button" onclick="deleteBanner('${escapeHtml(bn.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFF0F5] text-nori-roseDeep">ลบ</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- 3. Home 1:1 Cards Grid Manager -->
+            <div class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-4">
+              <div class="border-b border-[#F6E9F2] pb-3">
+                <h3 class="text-base font-bold text-nori-ink">การ์ดหน้าแรก (คอลัมน์คู่ 1:1)</h3>
+                <p class="text-xs text-nori-muted">เพิ่ม แก้ไข หรือลบการ์ด 1:1 ที่แสดงใต้กล่องเช็คแต้มหน้าแรก</p>
+              </div>
+
+              <form onsubmit="handleAddHomeCard(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-nori-ink mb-1">ชื่อการ์ด *</label>
+                  <input id="newHomeCardName" type="text" required placeholder="เช่น กลุ่มของตกแต่งพาสเทล" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">รูปภาพ 1:1 (URL หรือคลังรูป)</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="newHomeCardImg" type="text" placeholder="https://... (เว้นว่างใช้ Demo)" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                    <label class="shrink-0 inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#FFF2F8] hover:bg-[#FDE3EF] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer">
+                      <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'newHomeCardImg')" class="hidden" />
+                      <span>📷 คลัง</span>
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ปลายทาง (URL)</label>
+                  <input id="newHomeCardLink" type="text" placeholder="https://... (เว้นว่างจะพาไปหน้ากลุ่ม)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                </div>
+                <div class="sm:col-span-2 flex justify-end">
+                  <button type="submit" class="px-5 py-2.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5] shadow-xs">
+                    + เพิ่มการ์ดหน้าแรก
+                  </button>
+                </div>
+              </form>
+
+              <div class="space-y-2">
+                ${homeCards.map((hc, idx) => `
+                  <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-[#FCF9FC] border border-[#F3E2EE]">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <div class="w-11 h-11 rounded-xl overflow-hidden ${hc.demoTheme || 'demo-pattern-rose'} shrink-0 flex items-center justify-center border border-white shadow-xs">
+                        ${hc.imageUrl ? `<img src="${escapeHtml(hc.imageUrl)}" class="w-full h-full object-cover" />` : `<span class="text-[10px] font-bold text-nori-lavenderDeep">1:1</span>`}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs font-bold text-nori-ink truncate">${escapeHtml(hc.name)}</p>
+                        <p class="text-[10px] text-nori-muted truncate">${hc.linkUrl ? escapeHtml(hc.linkUrl) : 'ลิงก์ไปหน้ากลุ่มสินค้า'}</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="moveHomeCard(${idx}, -1)" class="w-7 h-7 rounded-full bg-white border border-[#EEE0EC] text-xs">↑</button>
+                      <button type="button" onclick="moveHomeCard(${idx}, 1)" class="w-7 h-7 rounded-full bg-white border border-[#EEE0EC] text-xs">↓</button>
+                      <button type="button" onclick="openEditHomeCardModal('${escapeHtml(hc.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#F4ECFF] text-nori-lavenderDeep">แก้ไข</button>
+                      <button type="button" onclick="deleteHomeCard('${escapeHtml(hc.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFF0F5] text-nori-roseDeep">ลบ</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // ---- SUB-TAB 3: PRODUCTS MANAGER ----
+      if (currentAdminSubTab === 'products') {
+        const products = state.products || [];
+        panel.innerHTML = `
+          <div class="space-y-4">
+            <form onsubmit="handleAddProduct(event)" class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-3.5">
+              <div class="border-b border-[#F6E9F2] pb-2.5">
+                <h3 class="text-base font-bold text-nori-ink">เพิ่มสินค้าใหม่</h3>
+                <p class="text-xs text-nori-muted">กดปุ่ม "แก้ไข" ที่รายการด้านล่างเพื่อเปิดป๊อปอัพแก้ไขสินค้า</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">ชื่อสินค้า *</label>
+                  <input id="newProdName" type="text" required placeholder="เช่น เซ็ตกรอบพาสเทลมินิมอล" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">หมวดหมู่ *</label>
+                  <input id="newProdCategory" type="text" required placeholder="เช่น สอน, ตูน, ของตกแต่ง, Box" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">ราคา (บาท) *</label>
+                  <input id="newProdPrice" type="number" min="0" required placeholder="99" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">คำอธิบายสั้นบนการ์ด</label>
+                  <input id="newProdShort" type="text" oninput="handleSmartDescLinkInput('desc', 'newProdShort', 'newProdPreviewUrl')" onpaste="scheduleSmartDescLink('desc', 'newProdShort', 'newProdPreviewUrl')" placeholder="เช่น โทนพาสเทลละมุน ใช้งานง่าย" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-medium text-nori-ink mb-1">รายละเอียดสินค้าเต็ม <span class="text-[10px] font-normal text-nori-lavenderDeep">(ถ้ามีลิงก์ติดมา ระบบจะย้ายไปช่องลิงก์ให้อัตโนมัติ)</span></label>
+                  <textarea id="newProdFull" rows="3" oninput="handleSmartDescLinkInput('desc', 'newProdFull', 'newProdPreviewUrl')" onpaste="scheduleSmartDescLink('desc', 'newProdFull', 'newProdPreviewUrl')" placeholder="อธิบายสิ่งที่ลูกค้าจะได้รับ..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm"></textarea>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">รูปภาพสินค้า (URL หรือคลังรูป)</label>
+                  <div class="flex items-center gap-1.5">
+                    <input id="newProdImg" type="text" placeholder="เว้นว่างใช้กรอบภาพ Demo" class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                    <label class="shrink-0 inline-flex items-center gap-1 px-3 py-2.5 rounded-xl bg-[#FFF2F8] hover:bg-[#FDE3EF] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer transition-colors">
+                      <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'newProdImg')" class="hidden" />
+                      <span>📷 คลัง</span>
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ดูตัวอย่างเพิ่มเติม <span class="text-[10px] font-normal text-nori-lavenderDeep">(วางติดข้อความจะตัดเหลือแค่ลิงก์ทันที)</span></label>
+                  <input id="newProdPreviewUrl" type="text" oninput="handleSmartDescLinkInput('link', 'newProdFull', 'newProdPreviewUrl')" onpaste="scheduleSmartDescLink('link', 'newProdFull', 'newProdPreviewUrl')" placeholder="https://... (ถ้ามี)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                </div>
+                <div class="sm:col-span-2 flex items-center justify-between pt-1">
+                  <label class="inline-flex items-center gap-2 text-xs text-nori-ink cursor-pointer">
+                    <input id="newProdHot" type="checkbox" class="rounded text-nori-rose" />
+                    <span>ติดป้าย Hot ✦</span>
+                  </label>
+                  <button type="submit" class="px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5] shadow-glow">
+                    + เพิ่มสินค้า
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <!-- Product List -->
+            <div class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-3">
+              <h3 class="text-sm sm:text-base font-bold text-nori-ink">รายการสินค้าทั้งหมด (${products.length} รายการ)</h3>
+              <div class="space-y-2.5">
+                ${products.map((p) => `
+                  <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FCF9FC] border border-[#F3E2EE]">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-12 h-12 rounded-xl overflow-hidden ${p.demoTheme || 'demo-pattern-rose'} shrink-0 flex items-center justify-center border border-white shadow-xs">
+                        ${p.imageUrl ? `<img src="${escapeHtml(p.imageUrl)}" class="w-full h-full object-cover" />` : `<span class="text-[10px] font-bold text-nori-lavenderDeep">Demo</span>`}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-bold text-nori-ink truncate">
+                          ${escapeHtml(p.name)}
+                          ${p.isHot ? `<span class="ml-1 px-1.5 py-0.5 rounded-full text-[9px] bg-[#FFE8F2] text-nori-roseDeep">Hot</span>` : ''}
+                        </p>
+                        <p class="text-[11px] text-nori-muted truncate">${escapeHtml(p.category || 'ทั่วไป')} • <strong class="text-nori-roseDeep">฿${formatPrice(p.price)}</strong></p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="openEditProductModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#F4ECFF] text-nori-lavenderDeep hover:bg-[#E9DCFF]">แก้ไข</button>
+                      <button type="button" onclick="requestDeleteProduct('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#FFF0F5] text-nori-roseDeep hover:bg-[#FDE0EC]">ลบ</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // ---- SUB-TAB 4: LOYALTY POINTS MANAGER ----
+      if (currentAdminSubTab === 'points') {
+        const customers = state.customers || [];
+        panel.innerHTML = `
+          <div class="space-y-4">
+            <form onsubmit="handleAddOrUpdateCustomerPoints(event)" class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-3">
+              <h3 class="text-base font-bold text-nori-ink">เพิ่ม / อัปเดตแต้มสะสมลูกค้า</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <input id="admCustName" type="text" required placeholder="ชื่อลูกค้า เช่น คุณมิ้นท์" class="px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                <input id="admCustPoints" type="number" required placeholder="จำนวนแต้มที่บวก/ตั้งค่า" class="px-3.5 py-2.5 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                <button type="submit" class="px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5] shadow-xs">
+                  บันทึกแต้ม ✦
+                </button>
+              </div>
+            </form>
+
+            <div class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-3">
+              <h3 class="text-sm sm:text-base font-bold text-nori-ink">รายชื่อสมาชิกสะสมแต้ม (${customers.length} ท่าน)</h3>
+              <div class="space-y-2.5">
+                ${customers.map((c) => `
+                  <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-[#FCF9FC] border border-[#F3E2EE]">
+                    <div class="min-w-0">
+                      <p class="text-xs sm:text-sm font-bold text-nori-ink">${escapeHtml(c.name)} <span class="text-nori-roseDeep ml-1">${formatPrice(c.points)} แต้ม</span></p>
+                      <p class="text-[11px] text-nori-muted truncate">${escapeHtml(c.lastNote || 'สมาชิก Norivelle')}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="adjustCustomerPoints('${escapeHtml(c.id)}', 5)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#E8FBF2] text-[#2B9A6E]">+5</button>
+                      <button type="button" onclick="adjustCustomerPoints('${escapeHtml(c.id)}', 10)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F4ECFF] text-nori-lavenderDeep">+10</button>
+                      <button type="button" onclick="adjustCustomerPoints('${escapeHtml(c.id)}', -5)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FFF4E8] text-[#C27D38]">-5</button>
+                      <button type="button" onclick="deleteCustomer('${escapeHtml(c.id)}')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#FFF0F5] text-nori-roseDeep">ลบ</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // ---- SUB-TAB 5: ORDERS MANAGER (2 STATUSES, RED NOTE, VIEW SLIP, DIRECT LINE, NO COPY SUMMARY) ----
+      if (currentAdminSubTab === 'orders') {
+        const orders = state.orders || [];
+        panel.innerHTML = `
+          <div class="bg-white rounded-[24px] border border-[#F3E2EE] shadow-card p-5 space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-nori-ink">รายการคำสั่งซื้อทั้งหมด (${orders.length})</h3>
+              <p class="text-xs text-nori-muted">ตรวจสอบสลิป อัปเดตสถานะ และกดทัก LINE ลูกค้าได้โดยตรง</p>
+            </div>
+
+            ${!orders.length
+              ? `<p class="text-xs text-nori-muted text-center py-6">ยังไม่มีคำสั่งซื้อเข้ามาค่ะ</p>`
+              : `<div class="space-y-3">
+                  ${orders.map((order) => `
+                    <div class="rounded-2xl bg-[#FCF9FC] border border-[#F2DFEC] p-4 space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <p class="text-xs sm:text-sm font-bold text-nori-ink truncate">#${escapeHtml(order.id)} • ${escapeHtml(order.customerName)}</p>
+                          <p class="text-[11px] text-nori-muted truncate">LINE: ${escapeHtml(order.lineId || '-')} • ${escapeHtml(order.createdAt || '')}</p>
+                        </div>
+                        <select onchange="updateOrderStatus('${escapeHtml(order.id)}', this.value)" class="shrink-0 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F8F1FF] text-nori-lavenderDeep border border-[#E6D7FB]">
+                          <option value="รอตรวจสอบ" ${order.status !== 'สำเร็จแล้ว' ? 'selected' : ''}>รอตรวจสอบ</option>
+                          <option value="สำเร็จแล้ว" ${order.status === 'สำเร็จแล้ว' ? 'selected' : ''}>สำเร็จแล้ว ✓</option>
+                        </select>
+                      </div>
+
+                      <div class="text-xs text-nori-ink/90 space-y-1 border-y border-[#F5E6F0] py-2">
+                        ${(order.items || []).map((it) => `
+                          <div class="flex justify-between gap-2">
+                            <span class="truncate">• ${escapeHtml(it.name)} × ${it.qty}</span>
+                            <span class="shrink-0 font-medium">฿${formatPrice(it.price * it.qty)}</span>
+                          </div>
+                        `).join('')}
+                      </div>
+
+                      ${order.note ? `<p class="text-xs text-red-600 font-semibold leading-relaxed">หมายเหตุ: ${escapeHtml(order.note)}</p>` : ''}
+
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <span class="text-sm font-bold text-nori-roseDeep">ยอดรวม ฿${formatPrice(order.total)}</span>
+                        <div class="flex items-center gap-1.5">
+                          <button type="button" onclick="openOrderSlipModal('${escapeHtml(order.id)}')" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#FFF0F7] text-nori-roseDeep border border-[#F5CEE2]">
+                            🧾 ดูสลิป
+                          </button>
+                          <a href="${escapeHtml(buildCustomerLineDirectUrl(order.lineId))}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-full text-[11px] font-semibold bg-[#1CC764] hover:bg-[#17B258] text-white">
+                            💬 LINE ลูกค้า
+                          </a>
+                          <button type="button" onclick="deleteOrder('${escapeHtml(order.id)}')" class="px-2.5 py-1.5 rounded-full text-[11px] font-semibold bg-white text-nori-muted border border-[#ECE0EA] hover:text-nori-roseDeep">
+                            ลบ
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>`
+            }
+          </div>
+        `;
+      }
+    }
+
+    // ============================================================
+    // SECTION 11: BACKOFFICE ACTION HANDLERS
+    // ============================================================
+    function saveStoreSettings(event) {
+      event.preventDefault();
+      state.store.name = document.getElementById('admStoreName').value.trim() || 'Norivelle';
+      state.store.status = document.getElementById('admStoreStatus').value;
+      state.store.subtitle = document.getElementById('admStoreSubtitle').value.trim();
+      state.store.announcement = document.getElementById('admAnnouncement').value.trim();
+      state.store.logoUrl = document.getElementById('admLogoUrl').value.trim() || BRAND_IMAGE_URL;
+      state.store.bankName = document.getElementById('admBankName').value.trim();
+      state.store.bankAccountNumber = document.getElementById('admBankAccountNumber').value.trim();
+      state.store.bankAccountName = document.getElementById('admBankAccountName').value.trim();
+      state.store.bankQrPayload = document.getElementById('admBankQrPayload').value.trim();
+      state.store.bankQrImage = document.getElementById('admBankQrImage').value.trim();
+      state.store.openHours = document.getElementById('admOpenHours').value.trim();
+
+      state.store.contact = {
+        lineHandle: document.getElementById('admLineHandle').value.trim(),
+        lineUrl: document.getElementById('admLineUrl').value.trim(),
+        igHandle: document.getElementById('admIgHandle').value.trim(),
+        igUrl: document.getElementById('admIgUrl').value.trim(),
+        fbHandle: document.getElementById('admFbHandle').value.trim(),
+        fbUrl: document.getElementById('admFbUrl').value.trim(),
+        tiktokHandle: document.getElementById('admTiktokHandle').value.trim(),
+        tiktokUrl: document.getElementById('admTiktokUrl').value.trim()
+      };
+
+      saveState();
+      renderHeader();
+      renderContactPage();
+      renderCart();
+      setupPwaManifest();
+      showToast('บันทึกการตั้งค่าร้านค้าเรียบร้อยแล้วค่ะ ✨', 'success');
+    }
+
+    function confirmResetDemo() {
+      openModal(`
+        <div class="p-6 text-center space-y-4">
+          <div class="mx-auto w-12 h-12 rounded-full bg-[#FFF0F5] text-nori-roseDeep flex items-center justify-center text-2xl">🌷</div>
+          <div class="space-y-1">
+            <h3 class="text-base font-bold text-nori-ink">รีเซ็ตข้อมูลกลับเป็นค่าเริ่มต้น?</h3>
+            <p class="text-xs text-nori-muted">ข้อมูลที่คุณแก้ไขไว้ในโหมด Demo จะถูกล้างและคืนค่าตั้งต้นทั้งหมดค่ะ</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-full text-xs font-semibold bg-[#F8F3FA] text-nori-muted">ยกเลิก</button>
+            <button type="button" onclick="executeResetDemo()" class="flex-1 py-2.5 rounded-full text-xs font-semibold text-white bg-nori-roseDeep">รีเซ็ตเลย</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function executeResetDemo() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = deepClone(DEFAULT_STATE);
+      cart = [];
+      saveState();
+      closeModal();
+      renderAll();
+      showToast('รีเซ็ตข้อมูล Demo กลับเป็นค่าเริ่มต้นแล้วค่ะ ✨', 'info');
+    }
+
+    // --- Welcome Slides CRUD ---
+    function handleAddWelcomeSlide(event) {
+      event.preventDefault();
+      const imageUrl = document.getElementById('newWelcomeImg').value.trim();
+      const alt = document.getElementById('newWelcomeAlt').value.trim() || `รูปต้อนรับ #${state.welcomeSlides.length + 1}`;
+      const themes = ['demo-pattern-rose', 'demo-pattern-lavender', 'demo-pattern-peach', 'demo-pattern-mint'];
+      state.welcomeSlides.push({
+        id: `ws-${Date.now()}`,
+        imageUrl,
+        alt,
+        demoTheme: themes[state.welcomeSlides.length % themes.length]
+      });
+      saveState();
+      renderAdmin();
+      showToast('เพิ่มรูปป๊อปอัพต้อนรับแล้วค่ะ 🎀', 'success');
+    }
+
+    function moveWelcomeSlide(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.welcomeSlides.length) return;
+      const tmp = state.welcomeSlides[idx];
+      state.welcomeSlides[idx] = state.welcomeSlides[target];
+      state.welcomeSlides[target] = tmp;
+      saveState();
+      renderAdmin();
+    }
+
+    function openEditWelcomeSlideModal(id) {
+      const slide = state.welcomeSlides.find((s) => s.id === id);
+      if (!slide) return;
+      openModal(`
+        <form onsubmit="saveEditedWelcomeSlide(event, '${escapeHtml(slide.id)}')" class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#F6E9F2] pb-2.5">
+            <h3 class="text-base font-bold text-nori-ink">แก้ไขรูปป๊อปอัพต้อนรับ</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF4FA] text-nori-ink">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">รูปภาพ (URL หรือเลือกจากคลัง)</label>
+              <div class="flex items-center gap-2">
+                <input id="editWelcomeImg" type="text" value="${escapeHtml(slide.imageUrl || '')}" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                <label class="shrink-0 px-3 py-2 rounded-xl bg-[#FFF2F8] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer">
+                  <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'editWelcomeImg')" class="hidden" />
+                  <span>📷 คลัง</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">ชื่ออ้างอิงรูป</label>
+              <input id="editWelcomeAlt" type="text" value="${escapeHtml(slide.alt || '')}" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-full text-xs bg-[#F8F3FA] text-nori-muted">ยกเลิก</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5]">บันทึก</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditedWelcomeSlide(event, id) {
+      event.preventDefault();
+      const slide = state.welcomeSlides.find((s) => s.id === id);
+      if (!slide) return;
+      slide.imageUrl = document.getElementById('editWelcomeImg').value.trim();
+      slide.alt = document.getElementById('editWelcomeAlt').value.trim() || 'ป๊อปอัพต้อนรับ';
+      saveState();
+      closeModal();
+      renderAdmin();
+      showToast('อัปเดตรูปป๊อปอัพต้อนรับแล้วค่ะ ✨', 'success');
+    }
+
+    function deleteWelcomeSlide(id) {
+      if (state.welcomeSlides.length <= 1) {
+        showToast('ต้องมีรูปป๊อปอัพต้อนรับอย่างน้อย 1 รูปค่ะ', 'error');
+        return;
+      }
+      state.welcomeSlides = state.welcomeSlides.filter((s) => s.id !== id);
+      saveState();
+      renderAdmin();
+      showToast('ลบรูปป๊อปอัพเรียบร้อยแล้วค่ะ', 'info');
+    }
+
+    // --- Hero Banners CRUD ---
+    function handleAddBanner(event) {
+      event.preventDefault();
+      const imageUrl = document.getElementById('newBannerImg').value.trim();
+      const alt = document.getElementById('newBannerAlt').value.trim() || `แบนเนอร์ #${state.banners.length + 1}`;
+      const themes = ['demo-pattern-rose', 'demo-pattern-lavender', 'demo-pattern-peach', 'demo-pattern-mint'];
+      state.banners.push({
+        id: `bn-${Date.now()}`,
+        imageUrl,
+        alt,
+        demoLabel: alt,
+        demoTheme: themes[state.banners.length % themes.length],
+        isDemo: !imageUrl
+      });
+      saveState();
+      renderBanners();
+      startBannerAutoSlide();
+      renderAdmin();
+      showToast('เพิ่มแบนเนอร์ใหม่แล้วค่ะ 🎀', 'success');
+    }
+
+    function moveBanner(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.banners.length) return;
+      const tmp = state.banners[idx];
+      state.banners[idx] = state.banners[target];
+      state.banners[target] = tmp;
+      saveState();
+      renderBanners();
+      renderAdmin();
+    }
+
+    function openEditBannerModal(id) {
+      const bn = state.banners.find((b) => b.id === id);
+      if (!bn) return;
+      openModal(`
+        <form onsubmit="saveEditedBanner(event, '${escapeHtml(bn.id)}')" class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#F6E9F2] pb-2.5">
+            <h3 class="text-base font-bold text-nori-ink">แก้ไขแบนเนอร์หน้าแรก</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF4FA] text-nori-ink">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">รูปแบนเนอร์ (URL หรือเลือกจากคลัง)</label>
+              <div class="flex items-center gap-2">
+                <input id="editBannerImg" type="text" value="${escapeHtml(bn.imageUrl || '')}" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                <label class="shrink-0 px-3 py-2 rounded-xl bg-[#FFF2F8] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer">
+                  <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'editBannerImg')" class="hidden" />
+                  <span>📷 คลัง</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">คำอธิบายสไลด์</label>
+              <input id="editBannerAlt" type="text" value="${escapeHtml(bn.alt || bn.demoLabel || '')}" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-full text-xs bg-[#F8F3FA] text-nori-muted">ยกเลิก</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5]">บันทึก</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditedBanner(event, id) {
+      event.preventDefault();
+      const bn = state.banners.find((b) => b.id === id);
+      if (!bn) return;
+      bn.imageUrl = document.getElementById('editBannerImg').value.trim();
+      bn.alt = document.getElementById('editBannerAlt').value.trim() || 'แบนเนอร์';
+      bn.demoLabel = bn.alt;
+      bn.isDemo = !bn.imageUrl;
+      saveState();
+      closeModal();
+      renderBanners();
+      renderAdmin();
+      showToast('อัปเดตแบนเนอร์เรียบร้อยแล้วค่ะ ✨', 'success');
+    }
+
+    function deleteBanner(id) {
+      if (state.banners.length <= 1) {
+        showToast('ต้องมีแบนเนอร์อย่างน้อย 1 รูปค่ะ', 'error');
+        return;
+      }
+      state.banners = state.banners.filter((b) => b.id !== id);
+      saveState();
+      renderBanners();
+      renderAdmin();
+      showToast('ลบแบนเนอร์เรียบร้อยแล้วค่ะ', 'info');
+    }
+
+    // --- Home 1:1 Cards CRUD ---
+    function handleAddHomeCard(event) {
+      event.preventDefault();
+      const name = document.getElementById('newHomeCardName').value.trim();
+      const imageUrl = document.getElementById('newHomeCardImg').value.trim();
+      const linkUrl = document.getElementById('newHomeCardLink').value.trim();
+      if (!name) return;
+      const themes = ['demo-pattern-rose', 'demo-pattern-lavender', 'demo-pattern-peach', 'demo-pattern-mint'];
+      state.homeCards.push({
+        id: `hc-${Date.now()}`,
+        name,
+        imageUrl,
+        linkUrl,
+        demoTheme: themes[state.homeCards.length % themes.length]
+      });
+      saveState();
+      renderHomeCards();
+      renderAdmin();
+      showToast(`เพิ่มการ์ดหน้าแรก "${name}" แล้วค่ะ 🎀`, 'success');
+    }
+
+    function moveHomeCard(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= state.homeCards.length) return;
+      const tmp = state.homeCards[idx];
+      state.homeCards[idx] = state.homeCards[target];
+      state.homeCards[target] = tmp;
+      saveState();
+      renderHomeCards();
+      renderAdmin();
+    }
+
+    function openEditHomeCardModal(id) {
+      const hc = state.homeCards.find((c) => c.id === id);
+      if (!hc) return;
+      openModal(`
+        <form onsubmit="saveEditedHomeCard(event, '${escapeHtml(hc.id)}')" class="p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#F6E9F2] pb-2.5">
+            <h3 class="text-base font-bold text-nori-ink">แก้ไขการ์ดหน้าแรก (1:1)</h3>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF4FA] text-nori-ink">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">ชื่อการ์ด *</label>
+              <input id="editHomeCardName" type="text" required value="${escapeHtml(hc.name)}" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">รูปภาพ 1:1 (URL หรือคลังรูป)</label>
+              <div class="flex items-center gap-2">
+                <input id="editHomeCardImg" type="text" value="${escapeHtml(hc.imageUrl || '')}" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                <label class="shrink-0 px-3 py-2 rounded-xl bg-[#FFF2F8] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer">
+                  <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'editHomeCardImg')" class="hidden" />
+                  <span>📷 คลัง</span>
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ปลายทาง (URL)</label>
+              <input id="editHomeCardLink" type="text" value="${escapeHtml(hc.linkUrl || '')}" placeholder="เว้นว่างจะพาไปหน้ากลุ่มสินค้า" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-full text-xs bg-[#F8F3FA] text-nori-muted">ยกเลิก</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5]">บันทึก</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditedHomeCard(event, id) {
+      event.preventDefault();
+      const hc = state.homeCards.find((c) => c.id === id);
+      if (!hc) return;
+      hc.name = document.getElementById('editHomeCardName').value.trim() || hc.name;
+      hc.imageUrl = document.getElementById('editHomeCardImg').value.trim();
+      hc.linkUrl = document.getElementById('editHomeCardLink').value.trim();
+      saveState();
+      closeModal();
+      renderHomeCards();
+      renderAdmin();
+      showToast('อัปเดตการ์ดหน้าแรกเรียบร้อยแล้วค่ะ ✨', 'success');
+    }
+
+    function deleteHomeCard(id) {
+      state.homeCards = state.homeCards.filter((c) => c.id !== id);
+      saveState();
+      renderHomeCards();
+      renderAdmin();
+      showToast('ลบการ์ดหน้าแรกเรียบร้อยแล้วค่ะ', 'info');
+    }
+
+    // --- Products CRUD (Popup Edit Modal + Smart Link Split) ---
+    function handleAddProduct(event) {
+      event.preventDefault();
+      handleSmartDescLinkInput('desc', 'newProdShort', 'newProdPreviewUrl');
+      handleSmartDescLinkInput('desc', 'newProdFull', 'newProdPreviewUrl');
+      handleSmartDescLinkInput('link', 'newProdFull', 'newProdPreviewUrl');
+
+      const name = document.getElementById('newProdName').value.trim();
+      const category = document.getElementById('newProdCategory').value.trim() || 'ทั่วไป';
+      const price = Number(document.getElementById('newProdPrice').value || 0);
+      const shortDesc = document.getElementById('newProdShort').value.trim();
+      const fullDesc = document.getElementById('newProdFull').value.trim();
+      const imageUrl = document.getElementById('newProdImg').value.trim();
+      const rawPrevUrl = document.getElementById('newProdPreviewUrl').value.trim();
+      const previewUrl = extractFirstUrl(rawPrevUrl) || rawPrevUrl;
+      const isHot = document.getElementById('newProdHot').checked;
+      if (!name) return;
+
+      const themes = ['demo-pattern-rose', 'demo-pattern-lavender', 'demo-pattern-peach', 'demo-pattern-mint'];
+      state.products.unshift({
+        id: `p-${Date.now()}`,
+        name,
+        category,
+        price,
+        shortDesc,
+        fullDesc,
+        imageUrl,
+        previewUrl,
+        demoLabel: name,
+        demoTheme: themes[state.products.length % themes.length],
+        isHot,
+        recommended: true
+      });
+      saveState();
+      renderCatalog();
+      renderAdmin();
+      showToast(`เพิ่มสินค้า "${name}" เรียบร้อยแล้วค่ะ 🎀`, 'success');
+    }
+
+    function openEditProductModal(productId) {
+      const product = (state.products || []).find((p) => p.id === productId);
+      if (!product) return;
+      openModal(`
+        <form onsubmit="saveEditedProduct(event, '${escapeHtml(product.id)}')" class="p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between border-b border-[#F6E9F2] pb-2.5">
+            <div>
+              <span class="text-[10px] font-semibold text-nori-lavenderDeep">Edit Product</span>
+              <h3 class="text-base font-bold text-nori-ink">แก้ไขข้อมูลสินค้า</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF4FA] text-nori-ink flex items-center justify-center">✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">ชื่อสินค้า *</label>
+              <input id="editProdName" type="text" required value="${escapeHtml(product.name)}" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">หมวดหมู่ *</label>
+              <input id="editProdCategory" type="text" required value="${escapeHtml(product.category || '')}" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">ราคา (บาท) *</label>
+              <input id="editProdPrice" type="number" min="0" required value="${Number(product.price || 0)}" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-nori-ink mb-1">คำอธิบายสั้น</label>
+              <input id="editProdShort" type="text" value="${escapeHtml(product.shortDesc || '')}" oninput="handleSmartDescLinkInput('desc', 'editProdShort', 'editProdPreviewUrl')" onpaste="scheduleSmartDescLink('desc', 'editProdShort', 'editProdPreviewUrl')" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-nori-ink mb-1">รายละเอียดเต็ม <span class="text-[10px] font-normal text-nori-lavenderDeep">(ติดลิงก์จะย้ายไปช่องลิงก์อัตโนมัติ)</span></label>
+              <textarea id="editProdFull" rows="3" oninput="handleSmartDescLinkInput('desc', 'editProdFull', 'editProdPreviewUrl')" onpaste="scheduleSmartDescLink('desc', 'editProdFull', 'editProdPreviewUrl')" class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm">${escapeHtml(product.fullDesc || '')}</textarea>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-nori-ink mb-1">รูปภาพสินค้า (URL หรือเลือกจากคลัง)</label>
+              <div class="flex items-center gap-2">
+                <input id="editProdImg" type="text" value="${escapeHtml(product.imageUrl || '')}" placeholder="เว้นว่างใช้กรอบภาพ Demo" class="flex-1 min-w-0 px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+                <label class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#FFF2F8] hover:bg-[#FDE3EF] text-nori-roseDeep border border-[#F5CFE1] text-xs font-medium cursor-pointer">
+                  <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'editProdImg')" class="hidden" />
+                  <span>📷 คลัง</span>
+                </label>
+              </div>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-medium text-nori-ink mb-1">ลิงก์ดูตัวอย่างเพิ่มเติม <span class="text-[10px] font-normal text-nori-lavenderDeep">(วางติดข้อความจะตัดเหลือแค่ลิงก์ทันที)</span></label>
+              <input id="editProdPreviewUrl" type="text" value="${escapeHtml(product.previewUrl || '')}" oninput="handleSmartDescLinkInput('link', 'editProdFull', 'editProdPreviewUrl')" onpaste="scheduleSmartDescLink('link', 'editProdFull', 'editProdPreviewUrl')" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl bg-[#FCF8FB] border border-[#EEDCEB] text-sm" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="inline-flex items-center gap-2 text-xs text-nori-ink cursor-pointer">
+                <input id="editProdHot" type="checkbox" ${product.isHot ? 'checked' : ''} class="rounded text-nori-rose" />
+                <span>ติดป้าย Hot ✦</span>
+              </label>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 pt-2">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-full text-xs sm:text-sm font-medium bg-[#F8F3FA] text-nori-muted">ยกเลิก</button>
+            <button type="submit" class="flex-1 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-[#EA86B1] to-[#B793F5] shadow-glow">บันทึกการแก้ไข</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveEditedProduct(event, productId) {
+      event.preventDefault();
+      handleSmartDescLinkInput('desc', 'editProdShort', 'editProdPreviewUrl');
+      handleSmartDescLinkInput('desc', 'editProdFull', 'editProdPreviewUrl');
+      handleSmartDescLinkInput('link', 'editProdFull', 'editProdPreviewUrl');
+
+      const product = (state.products || []).find((p) => p.id === productId);
+      if (!product) return;
+      product.name = document.getElementById('editProdName').value.trim() || product.name;
+      product.category = document.getElementById('editProdCategory').value.trim() || 'ทั่วไป';
+      product.price = Number(document.getElementById('editProdPrice').value || 0);
+      product.shortDesc = document.getElementById('editProdShort').value.trim();
+      product.fullDesc = document.getElementById('editProdFull').value.trim();
+      product.imageUrl = document.getElementById('editProdImg').value.trim();
+      const rawPrevUrl = document.getElementById('editProdPreviewUrl').value.trim();
+      product.previewUrl = extractFirstUrl(rawPrevUrl) || rawPrevUrl;
+      product.isHot = document.getElementById('editProdHot').checked;
+      saveState();
+      closeModal();
+      renderCatalog();
+      renderAdmin();
+      showToast(`อัปเดตสินค้า "${product.name}" เรียบร้อยแล้วค่ะ ✨`, 'success');
+    }
+
+    function requestDeleteProduct(productId) {
+      const p = state.products.find((item) => item.id === productId);
+      if (!p) return;
+      openModal(`
+        <div class="p-6 text-center space-y-4">
+          <div class="mx-auto w-12 h-12 rounded-full bg-[#FFF0F5] text-nori-roseDeep flex items-center justify-center text-xl">🗑️</div>
+          <div class="space-y-1">
+            <h3 class="text-base font-bold text-nori-ink">ลบสินค้า "${escapeHtml(p.name)}"?</h3>
+            <p class="text-xs text-nori-muted">รายการนี้จะถูกลบออกจากหน้าร้านทันทีค่ะ</p>
+          </div>
+          <div class="flex gap-2.5">
+            <button type="button" onclick="closeModal()" class="flex-1 py-2.5 rounded-full text-xs font-semibold bg-[#F8F3FA] text-nori-muted">ยกเลิก</button>
+            <button type="button" onclick="confirmDeleteProduct('${escapeHtml(p.id)}')" class="flex-1 py-2.5 rounded-full text-xs font-semibold text-white bg-nori-roseDeep">ยืนยันลบ</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function confirmDeleteProduct(productId) {
+      state.products = state.products.filter((p) => p.id !== productId);
+      saveState();
+      closeModal();
+      renderCatalog();
+      renderAdmin();
+      showToast('ลบสินค้าเรียบร้อยแล้วค่ะ', 'info');
+    }
+
+    // --- Customers & Points CRUD ---
+    function handleAddOrUpdateCustomerPoints(event) {
+      event.preventDefault();
+      const name = document.getElementById('admCustName').value.trim();
+      const pts = Number(document.getElementById('admCustPoints').value || 0);
+      if (!name) return;
+
+      const existing = state.customers.find((c) => c.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        existing.points = Math.max(0, Number(existing.points || 0) + pts);
+        existing.lastNote = `แอดมินปรับแต้ม (${pts >= 0 ? '+' : ''}${pts} แต้ม)`;
+      } else {
+        state.customers.unshift({
+          id: `c-${Date.now()}`,
+          name,
+          points: Math.max(0, pts),
+          tier: pts >= 100 ? 'Royal Pastel VIP ✨' : 'Cute Member ✿',
+          lastNote: 'แอดมินเพิ่มสมาชิกใหม่'
+        });
+      }
+      saveState();
+      renderAdmin();
+      showToast(`อัปเดตแต้มของ "${name}" เรียบร้อยแล้วค่ะ ✨`, 'success');
+    }
+
+    function adjustCustomerPoints(id, delta) {
+      const c = state.customers.find((item) => item.id === id);
+      if (!c) return;
+      c.points = Math.max(0, Number(c.points || 0) + delta);
+      c.lastNote = `แอดมินปรับแต้ม (${delta >= 0 ? '+' : ''}${delta} แต้ม)`;
+      saveState();
+      renderAdmin();
+      showToast(`ปรับแต้ม "${c.name}" เป็น ${c.points} แต้มแล้วค่ะ`, 'info');
+    }
+
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter((c) => c.id !== id);
+      saveState();
+      renderAdmin();
+      showToast('ลบรายชื่อสมาชิกแล้วค่ะ', 'info');
+    }
+
+    // --- Orders Handlers ---
+    function updateOrderStatus(orderId, newStatus) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+      order.status = newStatus;
+      saveState();
+      showToast(`อัปเดตสถานะ #${orderId} เป็น "${newStatus}" แล้วค่ะ`, 'success');
+    }
+
+    function openOrderSlipModal(orderId) {
+      const order = state.orders.find((o) => o.id === orderId);
+      if (!order) return;
+
+      const slipContent = order.slipDataUrl
+        ? `<img src="${order.slipDataUrl}" alt="Slip" class="w-full max-h-[60vh] object-contain rounded-2xl border border-[#F2DFEC] bg-[#FCF8FB]" />`
+        : order.isDemoSlip
+          ? `<div class="rounded-2xl bg-gradient-to-br from-[#FFF5FA] to-[#F4ECFF] border border-[#EED9EC] p-6 text-center space-y-2">
+               <span class="inline-block px-3 py-1 rounded-full bg-white text-[11px] font-semibold text-nori-lavenderDeep">สลิปตัวอย่าง (Demo)</span>
+               <p class="text-base font-bold text-[#2B9A6E]">โอนเงินสำเร็จ ✓</p>
+               <p class="text-2xl font-bold text-nori-ink">฿${formatPrice(order.total)}.00</p>
+               <p class="text-xs text-nori-muted">ผู้โอน: ${escapeHtml(order.customerName)} • ${escapeHtml(order.createdAt)}</p>
+             </div>`
+          : `<div class="rounded-2xl bg-[#FCF9FC] border border-[#F2DFEC] p-6 text-center text-xs text-nori-muted">
+               ออเดอร์นี้ยังไม่ได้แนบรูปสลิปโอนเงินค่ะ
+             </div>`;
+
+      openModal(`
+        <div class="p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-nori-lavenderDeep">สลิปโอนเงิน #${escapeHtml(order.id)}</p>
+              <h3 class="text-sm font-bold text-nori-ink">${escapeHtml(order.customerName)} • ฿${formatPrice(order.total)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="w-8 h-8 rounded-full bg-[#FAF4FA] text-nori-ink">✕</button>
+          </div>
+          ${slipContent}
+          <div class="flex gap-2">
+            <a href="${escapeHtml(buildCustomerLineDirectUrl(order.lineId))}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-full text-center text-xs font-semibold bg-[#1CC764] text-white">
+              💬 ทัก LINE ลูกค้า
+            </a>
+            <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-full text-xs font-semibold bg-[#FAF2FA] text-nori-ink">ปิด</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function deleteOrder(orderId) {
+      state.orders = state.orders.filter((o) => o.id !== orderId);
+      saveState();
+      renderAdmin();
+      showToast(`ลบคำสั่งซื้อ #${orderId} เรียบร้อยแล้วค่ะ`, 'info');
+    }
+
+    // ============================================================
+    // SECTION 12: TAB SWITCHING & DRAGGABLE MASCOT CART
+    // ============================================================
+    function switchTab(tabName) {
+      currentTab = tabName;
+      ['home', 'categories', 'cart', 'contact', 'admin'].forEach((v) => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== tabName);
+      });
+
+      ['home', 'categories', 'contact', 'admin'].forEach((t) => {
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (!navBtn) return;
+        const active = t === tabName;
+        navBtn.className = active
+          ? 'nav-btn-active flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl text-nori-lavenderDeep transition-colors'
+          : 'flex flex-col items-center justify-center gap-0.5 py-1 rounded-2xl text-[#9B89A6] hover:text-nori-ink transition-colors';
+        const dot = navBtn.querySelector('.nav-dot');
+        if (dot) dot.classList.toggle('opacity-0', !active);
+      });
+
+      if (tabName === 'home') {
+        renderBanners();
+        renderHomeCards();
+      } else if (tabName === 'categories') {
+        renderCatalog();
+      } else if (tabName === 'cart') {
+        renderCart();
+      } else if (tabName === 'contact') {
+        renderContactPage();
+      } else if (tabName === 'admin') {
+        renderAdmin();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function initDraggableMascot() {
+      const btn = document.getElementById('mascotCartBtn');
+      if (!btn) return;
+
+      let isPointerDown = false;
+      let hasDragged = false;
+      let startX = 0;
+      let startY = 0;
+      let origLeft = 0;
+      let origTop = 0;
+
+      btn.addEventListener('pointerdown', (e) => {
+        isPointerDown = true;
+        hasDragged = false;
+        const rect = btn.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        btn.style.right = 'auto';
+        btn.style.bottom = 'auto';
+        btn.style.left = `${origLeft}px`;
+        btn.style.top = `${origTop}px`;
+        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      btn.addEventListener('pointermove', (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) hasDragged = true;
+        if (!hasDragged) return;
+
+        const maxX = window.innerWidth - btn.offsetWidth - 8;
+        const maxY = window.innerHeight - btn.offsetHeight - 8;
+        const nextX = Math.max(8, Math.min(maxX, origLeft + dx));
+        const nextY = Math.max(8, Math.min(maxY, origTop + dy));
+        btn.style.left = `${nextX}px`;
+        btn.style.top = `${nextY}px`;
+      });
+
+      const endDrag = (e) => {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        try { btn.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (!hasDragged) {
+          switchTab('cart');
+        }
+      };
+
+      btn.addEventListener('pointerup', endDrag);
+      btn.addEventListener('pointercancel', endDrag);
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderBanners();
+      renderHomeCards();
+      renderCatalog();
+      renderCart();
+      renderContactPage();
+      renderAdmin();
+      updateMascotBadge();
+      setupPwaManifest();
+    }
+
+    // Close modals with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeModal();
+        closeWelcomePopup();
+      }
+    });
+
+    // ============================================================
+    // SECTION 13: BOOTSTRAP ON WINDOW LOAD
+    // ============================================================
+    window.onload = function () {
+      state = loadState();
+      renderAll();
+      switchTab('home');
+      startBannerAutoSlide();
+      initBannerInteractions();
+      initWelcomeSwipe();
+      initDraggableMascot();
+      initAutoPlayMusicOnFirstTap();
+      runPreloader();
+    };
+  </script>
+</body>
+</html>
